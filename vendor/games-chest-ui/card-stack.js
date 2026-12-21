@@ -76,6 +76,20 @@ globalThis.GamesChestCardStack = (() => {
     }
 
     function lift(g) {
+      // Wait until the drag threshold: a click may still play the selection.
+      const { selected, ref, value } = g.entry;
+      if (selected != null && key(selected) !== key(ref)) {
+        onSelect(undefined, ref);
+        if (gesture !== g) return false;
+        // Selection changes can rebuild the board, including the source button.
+        const source = Array.from(root.querySelectorAll('[data-gc-stack-source]')).find(node => {
+          const entry = bindings.get(node);
+          return entry?.movable && !node.disabled && key(entry.ref) === key(ref) && entry.value === value;
+        });
+        if (!source) return false;
+        g.button = source;
+        g.entry = bindings.get(source);
+      }
       const layer = doc.createElement('div');
       layer.className = 'gc-stack-preview';
       layer.setAttribute('aria-hidden', 'true');

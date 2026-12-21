@@ -1,5 +1,7 @@
 // A controlled stack. The game owns the selection and validates every move.
 globalThis.GamesChestCardStack = (() => {
+  const dragThreshold = 6;
+
   function mount(root, { key, onSelect, onMove, canDrop, onDoubleTap, motion, doubleTapMs = 400 }) {
     const bindings = new WeakMap();
     const events = new AbortController();
@@ -117,7 +119,7 @@ globalThis.GamesChestCardStack = (() => {
       }
       // A fingertip and a card can otherwise hide the entire destination.
       const bounds = g.button.getBoundingClientRect();
-      g.offsetY = g.touch ? Math.min(64, bounds.height * .8) : 0;
+      g.maxLift = g.touch ? Math.min(44, bounds.height * .65) : 0;
       g.centerX = bounds.left + bounds.width / 2 - g.x;
       g.centerY = bounds.top + bounds.height / 2 - g.y;
       g.preview = layer;
@@ -133,10 +135,19 @@ globalThis.GamesChestCardStack = (() => {
       return control(pile ? pile.lastElementChild : hit);
     }
 
+    // Ease away from the grip with distance, never moving on a stationary finger.
+    // Spreading the lift over twice its height keeps downward drags moving down.
+    function touchLift(g, event) {
+      if (!g.maxLift) return 0;
+      const distance = Math.hypot(event.clientX - g.x, event.clientY - g.y);
+      const t = Math.min(1, Math.max(0, distance - dragThreshold) / (2 * g.maxLift));
+      return g.maxLift * t * t * (3 - 2 * t);
+    }
+
     // Resolve the final pointerup coordinates too, even without a last pointermove.
     function position(g, event) {
       const x = event.clientX;
-      const y = event.clientY - Math.min(g.offsetY, event.clientY / 2);
+      const y = event.clientY - Math.min(touchLift(g, event), event.clientY / 2);
       g.preview.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
       const direct = targetAt(x, event.clientY);
       const accepts = button => button && !g.cards.includes(button) &&
@@ -154,7 +165,7 @@ globalThis.GamesChestCardStack = (() => {
       if (!g || g.id !== event.pointerId) return;
       if (!root.contains(g.button)) return cancel();
       if (!g.preview) {
-        if (Math.hypot(event.clientX - g.x, event.clientY - g.y) < 6) return;
+        if (Math.hypot(event.clientX - g.x, event.clientY - g.y) < dragThreshold) return;
         if (!lift(g)) return cancel();
         root.setPointerCapture(g.id);
       }

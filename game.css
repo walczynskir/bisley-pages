@@ -94,6 +94,11 @@ body {
   box-shadow: 0 0 0 2px #332706;
 }
 #felt .gc-solitaire-slot.legal { outline-style: dashed; }
+/* Wait for a possible double tap to a foundation without blocking a quick move. */
+#felt[data-gc-stack-tapping]:has(#bases .legal) .gc-solitaire-slot.legal:not(:focus-visible, [data-gc-stack-over]) {
+  outline: none;
+  box-shadow: none;
+}
 #felt .gc-solitaire-slot:focus-visible { box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white; }
 #felt .gc-solitaire-slot.selected { transform: translateY(-2px); }
 #felt .gc-solitaire-slot[data-gc-stack-over] {

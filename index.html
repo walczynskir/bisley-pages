@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pl" dir="ltr" data-theme="classic" data-gc-palette="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e5838">
+  <title>Bisley</title>
+  <link rel="icon" href="icon-192.png?v=0.1.2">
+  <link rel="apple-touch-icon" href="icon-192.png?v=0.1.2">
+  <meta name="apple-mobile-web-app-title" content="Bisley">
+  <link rel="manifest">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/progress-bar.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-update.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-undo-redo.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/playing-card.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-stack.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-motion.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/solitaire-layout.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/solitaire-panel.css">
+  <link rel="stylesheet" href="game.css">
+  <script defer src="vendor/games-chest-ui/playing-card.js"></script>
+  <script defer src="vendor/games-chest-ui/card-stack.js"></script>
+  <script defer src="vendor/games-chest-ui/card-motion.js"></script>
+  <script defer src="vendor/games-chest-ui/solitaire-layout.js"></script>
+
+  <script defer src="vendor/games-chest-ui/shared-victory.js"></script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2"
+    data-tag="bisley" data-domains="games-chest.com,bisley.games-chest.com" data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"></script>
+  <link rel="modulepreload" href="vendor/games-chest-ui/game-header.js">
+  <script defer src="vendor/games-chest-ui/shared-theme-gallery.js"></script>
+  <script defer src="vendor/games-chest-ui/new-game-button.js"></script>
+  <script defer src="vendor/games-chest-ui/new-game-dialog.js"></script>
+  <script defer src="vendor/games-chest-ui/dialog-window.js"></script>
+  <script defer src="vendor/games-chest-ui/shared-welcome.js"></script>
+  <script defer src="vendor/games-chest-ui/games-chest-menu.js" data-game="bisley"></script>
+  <script defer src="vendor/games-chest-ui/progress-overview.js"></script>
+  <script defer src="vendor/games-chest-ui/help-dialog.js"></script>
+  <script defer src="vendor/games-chest-ui/game-toolbar.js"></script>
+  <script defer src="vendor/games-chest-ui/shared-preferences.js"></script>
+  <script defer src="vendor/games-chest-ui/shared-footer.js"></script>
+  <script defer src="vendor/games-chest-ui/shared-progress-backup.js"></script>
+  <script id="game-entry" type="module" src="game.js"
+    data-pwa-install="vendor/games-chest-ui/game-install.js"
+    data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
+</head>
+<body>
+  <div id="game-page" data-gc-page-theme>
+    <header id="game-header" class="gc-theme-header" data-gc-header-inline>
+      <h1 id="brand"><img src="icon-192.png?v=0.1.2" width="40" height="40" alt="">
+        <span data-gc-header-title><span data-copy="title">Bisley</span></span>
+      </h1>
+      <select id="language" aria-label="Język">
+        <option value="pl" lang="pl">Polski</option>
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+        <option value="es" lang="es">Español</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="it" lang="it">Italiano</option>
+        <option value="uk" lang="uk">Українська</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        <option value="ar" lang="ar">العربية</option>
+      </select>
+      <button id="theme" type="button" class="gc-theme-trigger">Klasyczny</button>
+      <button id="contrast" type="button" data-gc-contrast aria-pressed="false" data-copy="contrast">Kontrast</button>
+      <label id="text-size"><input id="large" type="checkbox">
+        <span aria-hidden="true">A+</span>
+        <span class="gc-game-header__text-size-name" data-copy="large">Większy tekst</span>
+      </label>
+    </header>
+
+    <main>
+      <button type="button" id="my-progress"></button>
+      <nav id="toolbar" class="game-toolbar" aria-label="Sterowanie grą">
+        <div id="new-game-controls"></div>
+        <div class="game-tools">
+          <button id="game-picker-button" data-gc-action="games" type="button" aria-haspopup="dialog" aria-controls="game-picker">
+            <svg data-gc-toolbar-icon aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span data-gc-toolbar-label>Inne gry</span>
+          </button>
+          <button id="undo" class="undo-redo-button" type="button" data-gc-action="undo" hidden>
+            <span data-gc-toolbar-icon aria-hidden="true">↶</span><span data-gc-toolbar-label></span>
+          </button>
+          <button id="redo" class="undo-redo-button" type="button" data-gc-action="redo" hidden>
+            <span data-gc-toolbar-icon aria-hidden="true">↷</span><span data-gc-toolbar-label></span>
+          </button>
+          <button id="fullscreen" type="button" data-gc-action="fullscreen" aria-pressed="false">
+            <span data-gc-toolbar-icon aria-hidden="true">⛶</span><span data-gc-toolbar-label>Pełny ekran</span>
+          </button>
+          <button id="help" type="button" data-gc-action="help" aria-haspopup="dialog" aria-controls="help-dialog">
+            <span data-gc-toolbar-icon aria-hidden="true">?</span><span data-gc-toolbar-label data-copy="help">Jak grać?</span>
+          </button>
+          <button id="settings-button" type="button" class="shared-settings-button" data-gc-action="settings" aria-haspopup="dialog" aria-controls="settings">
+            <span data-gc-toolbar-label data-copy="settings">Ustawienia</span>
+          </button>
+        </div>
+      </nav>
+      <section id="board" class="gc-solitaire-panel" data-gc-game-panel aria-label="Bisley">
+        <div class="gc-solitaire-panel__progress">
+          <span id="base-label" data-copy="bases"></span>
+          <progress id="meter" aria-labelledby="base-label" max="52"></progress>
+          <bdi id="score" dir="ltr"></bdi>
+        </div>
+        <div class="gc-solitaire-panel__play">
+          <div class="gc-solitaire-panel__felt gc-theme-scene-table" id="felt">
+            <div class="gc-solitaire-panel__deck" id="bases" role="group"></div>
+            <div id="columns" dir="ltr" role="group"></div>
+          </div>
+        </div>
+        <p id="instructions" class="gc-game-prompt" role="status"></p>
+      </section>
+      <div id="history" class="gc-history-panel" data-gc-history-joined>
+        <div class="gc-history-panel__triggers">
+          <button id="history-button" data-gc-history-trigger="history" aria-expanded="false" aria-controls="moves" data-copy="history"></button>
+        </div>
+        <section id="moves" class="gc-history-panel__section" aria-labelledby="history-button" hidden>
+          <div class="gc-history-panel__header"><button data-gc-history-close>×</button></div>
+          <div class="gc-history-panel__scroll" data-gc-history-scroll tabindex="0">
+            <p id="empty-log" data-copy="noMoves"></p>
+            <label id="log-sort" hidden>
+              <span data-copy="moveOrder"></span>
+              <select id="log-order" aria-controls="log">
+                <option value="first" data-copy="firstMove"></option>
+                <option value="last" data-copy="lastMove"></option>
+              </select>
+            </label>
+            <ol id="log" role="list"></ol>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="game-footer" data-gc-footer>
+  <section class="support-causes" aria-labelledby="support-title" translate="no">
+    <h2 id="support-title" data-footer-copy="title">Dobra gra może zrobić coś dobrego.</h2>
+    <p data-footer-copy="intro">Jeśli chcesz, wesprzyj pomoc osobom dotkniętym wojną w Ukrainie lub psom i kotom w Gdyni.</p>
+    <div class="support-links">
+      <a href="https://www.pah.org.pl/gdzie-dzialamy/ukraina/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🇺🇦</b> <span data-footer-copy="ukraine">Pomoc Ukrainie · PAH</span> <b aria-hidden="true">↗</b></a>
+      <a href="https://ciapkowo.pl/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🐾</b> <span data-footer-copy="shelter">Pomoc psom i kotom · Ciapkowo w Gdyni</span> <b aria-hidden="true">↗</b></a>
+    </div>
+    <p class="support-note" data-footer-copy="note">Linki prowadzą do oficjalnych stron organizacji. Nie zbieramy wpłat ani nie pobieramy prowizji.</p>
+  </section>
+  <div class="footer-details">
+    <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
+    <span id="footer-version" translate="no">v0.2.0</span>
+    <span id="save-note" role="status" translate="no"></span>
+  </div>
+</footer>
+  </div>
+
+  <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
+    <div class="settings-shell">
+      <header class="settings-header">
+        <h2 id="settings-title">Ustawienia</h2>
+      </header>
+      <div class="settings-body">
+        <p class="settings-summary" data-copy="autosave">Zmiany zapisują się automatycznie.</p>
+        <div data-gc-settings-undo></div>
+        <div data-gc-settings-side></div>
+        <section data-gc-settings-backup></section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog">
+    <strong>Bisley</strong>
+    <p data-copy="rules"></p>
+    <p data-copy="baseHelp"></p>
+    <p data-copy="playHelp"></p>
+    <p data-copy="inputHelp"></p>
+    <p data-copy="undoHelp"></p>
+    <p data-copy="resume"></p>
+  </dialog>
+
+  <dialog id="progress">
+    <dl id="progress-metrics"></dl>
+  </dialog>
+
+  <dialog id="game-picker"></dialog>
+
+  <dialog id="defeat" aria-describedby="defeat-reason">
+    <p id="defeat-reason"></p>
+    <div data-gc-dialog-footer>
+      <button type="button" class="gc-dialog-button" id="view-board" data-copy="viewBoard"></button>
+      <button type="button" class="gc-dialog-button primary gc-theme-action" id="play-again" data-copy="newGame"></button>
+    </div>
+  </dialog>
+
+  <dialog id="new-game-dialog" class="gc-new-game-dialog">
+    <form method="dialog" class="gc-new-game-dialog__layout">
+      <header class="gc-new-game-dialog__header"><h2 data-copy="newGame">Nowa gra</h2></header>
+      <div class="gc-new-game-dialog__body">
+        <p id="reset-warning" data-gc-dialog-warning data-copy="abandon"></p>
+      </div>
+      <div class="gc-new-game-dialog__footer">
+        <div class="gc-new-game-dialog__actions">
+        <button type="button" class="gc-dialog-button" data-gc-dialog-cancel>Anuluj</button>
+        <button value="restart" class="gc-dialog-button primary gc-theme-action" data-copy="newGame">Nowa gra</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="restore">
+    <p id="backup-preview" data-gc-confirmation-description></p>
+    <div data-gc-dialog-footer>
+      <button type="button" class="gc-dialog-button" data-gc-confirmation-cancel data-copy="cancel"></button>
+      <button type="button" class="gc-dialog-button primary gc-theme-action" data-gc-confirmation-accept data-copy="backupRestore"></button>
+    </div>
+  </dialog>
+  <dialog id="themes"></dialog>
+</body>
+</html>

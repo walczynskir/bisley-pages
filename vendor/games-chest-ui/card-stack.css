@@ -1,0 +1,34 @@
+[data-gc-stack-source]:enabled {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-gc-stack-card]:is(.selected, .legal):not(:focus-visible) {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: -2px;
+}
+[data-gc-stack-tapping] [data-gc-stack-card].legal:is(.empty, .gc-solitaire-empty):not(:focus-visible):not([data-gc-stack-over]) {
+  outline: none;
+}
+button[data-gc-stack-card].selected,
+[data-gc-stack-pile] > [data-gc-stack-card].selected ~ [data-gc-stack-card] {
+  background-color: color-mix(in srgb, var(--palette-paper) 78%, var(--palette-accent));
+}
+button[data-gc-stack-card][data-gc-stack-over] {
+  outline: 3px dashed var(--palette-ink);
+  box-shadow: 0 0 0 2px var(--palette-paper);
+  outline-offset: -3px;
+}
+[data-gc-stack-lifted] { opacity: .35; }
+.gc-stack-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 5px rgb(0 0 0 / 35%));
+}
+.gc-stack-preview * { pointer-events: none; }
+.gc-stack-preview > .gc-playing-card { position: absolute; }

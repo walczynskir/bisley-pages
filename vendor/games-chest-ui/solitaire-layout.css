@@ -1,0 +1,82 @@
+/* Each grid cell supplies its own bounds. Keep physical card edges stable in RTL. */
+.gc-solitaire-pile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+.gc-solitaire-slot {
+  /* Reserve a strip even when a single card would fill the entire cell. */
+  --gc-slot-size: min(var(--gc-slot-width, 100cqw), 100cqw, 100cqh / (1.48 + .23 * var(--gc-units)));
+  --gc-slot-stride: min(1.48 * var(--gc-slot-size), var(--gc-slot-step, .61 * var(--gc-slot-size)),
+    max(0px, (100cqh - 1.48 * var(--gc-slot-size)) / max(.45, var(--gc-units))));
+  --gc-card-exposed: var(--gc-slot-stride);
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--gc-slot-size);
+  height: calc(var(--gc-slot-size) * 1.48);
+  top: calc(var(--gc-offset) * var(--gc-slot-stride));
+  left: calc((100% - var(--gc-slot-size)) / 2);
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: none;
+  border-radius: var(--gc-card-radius);
+  background: transparent;
+  color: var(--gc-slot-ink, white);
+  font: 700 calc(var(--gc-slot-size) * .55)/1 system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 1;
+}
+.gc-solitaire-pile:is([data-gc-spread="left"], [data-gc-spread="right"]) > .gc-solitaire-slot {
+  --gc-slot-size: min(var(--gc-slot-width, 100cqw), 100cqw / (1 + .23 * var(--gc-units)), 100cqh / 1.48);
+  --gc-slot-stride: min(var(--gc-slot-size), var(--gc-slot-step, .52 * var(--gc-slot-size)),
+    max(0px, (100cqw - var(--gc-slot-size)) / max(.45, var(--gc-units))));
+  top: 0;
+  left: calc(var(--gc-offset) * var(--gc-slot-stride));
+}
+.gc-solitaire-pile[data-gc-spread="left"] > .gc-solitaire-slot {
+  left: auto;
+  right: calc(var(--gc-offset) * var(--gc-slot-stride));
+}
+.gc-solitaire-slot > .gc-playing-card { width: 100%; height: 100%; }
+.gc-solitaire-slot > .gc-pc-back {
+  box-shadow: inset 0 0 0 1px #0003, inset 0 0 0 3px #fffdf6, 0 2px 4px #07191155;
+}
+.gc-solitaire-slot.gc-solitaire-empty {
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 12%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 50%, transparent);
+}
+.gc-solitaire-empty > span { opacity: .8; }
+.gc-solitaire-slot[data-gc-count]::after {
+  content: attr(data-gc-count);
+  position: absolute;
+  bottom: 1px;
+  inset-inline-end: 1px;
+  border-radius: .3em;
+  padding: .18em .34em;
+  font: 750 min(var(--gc-slot-size) * .36, var(--palette-ui-control-size, 14px))/1 system-ui, sans-serif;
+  background: var(--palette-paper);
+  color: var(--palette-ink);
+  box-shadow: 0 0 0 1px #0003;
+}
+.gc-solitaire-slot:enabled:not([data-gc-stack-source]) { cursor: pointer; }
+.gc-solitaire-slot:is(:focus-visible, .selected, [data-gc-stack-over]) {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.gc-solitaire-slot.selected > .gc-playing-card,
+.gc-solitaire-slot.selected ~ .gc-solitaire-slot > .gc-playing-card {
+  background: color-mix(in srgb, var(--palette-paper) 75%, var(--palette-accent));
+  box-shadow: inset 0 0 0 2px var(--palette-accent);
+}
+.gc-solitaire-slot [data-gc-edge="top"] .gc-pc-mark { gap: 4%; }
+.gc-solitaire-slot [data-gc-edge="top"] b { font-size: min(40cqw, 36cqw * var(--gc-pc-scale), 88cqh, 26px * var(--gc-pc-scale)); }
+.gc-solitaire-slot [data-gc-edge="top"] svg { width: min(38cqw, 34cqw * var(--gc-pc-scale), 88cqh, 25px * var(--gc-pc-scale)); }
+.gc-solitaire-slot [data-gc-edge="center"] b { font-size: min(57cqw * var(--gc-pc-scale), 43cqh, 30px * var(--gc-pc-scale)); }
+.gc-solitaire-slot [data-gc-edge="center"] svg { width: min(57cqw * var(--gc-pc-scale), 43cqh, 32px * var(--gc-pc-scale)); }

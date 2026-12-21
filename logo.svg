@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="velvet" cx="48%" cy="35%" r="76%">
+      <stop stop-color="#673b99"/>
+      <stop offset="1" stop-color="#260f49"/>
+    </radialGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff3ac"/>
+      <stop offset=".55" stop-color="#ffce56"/>
+      <stop offset="1" stop-color="#e89731"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#fffef9"/>
+      <stop offset="1" stop-color="#ffedc7"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#velvet)"/>
+  <path fill="url(#gold)" d="M37 18q-1-3 2-1l14 9 10-15q1-2 2 0l10 15 14-9q3-2 2 1l-6 22q-21-9-42 0Z"/>
+  <path fill="url(#ivory)" d="M64 39C51 50 21 62 21 82c0 21 23 27 37 15q-2 10-10 18h32q-8-8-10-18c14 12 37 6 37-15 0-20-30-32-43-43Z"/>
+  <path fill="#48206f" fill-rule="evenodd" d="M48 56h18q15 0 15 10 0 6-7 8 9 2 9 10 0 11-16 11H48v-5l4-1V62l-4-1Zm14 6v10h4q6 0 6-5t-6-5Zm0 16v11h5q6 0 6-5.5T67 78Z"/>
+</svg>

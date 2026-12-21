@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Games Chest</title>
+<script>
+  // Only the new game can receive this message. No save data goes through a URL or server.
+  if (location.origin === 'https://games-chest.com' && parent !== window) {
+    const data = {};
+    try {
+      for (const key of ['bisley', 'bisley.progress', 'games-chest-bisley-hide-welcome', 'games-chest-landscape-controls']) {
+        data[key] = localStorage.getItem(key);
+      }
+    } catch { /* Storage may be disabled in an embedded page. */ }
+    parent.postMessage(data, 'https://bisley.games-chest.com');
+  }
+</script>

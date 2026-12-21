@@ -65,6 +65,16 @@
   color: var(--palette-ink);
   box-shadow: 0 0 0 1px #0003;
 }
+/* The bottom right corner of an open card belongs to its second index. */
+.gc-solitaire-slot[data-gc-count]:has(> .gc-pc-solitaire)::after {
+  inset-inline: 0;
+  bottom: 0;
+  margin-inline: auto;
+  width: max-content;
+  padding-block: .04em;
+  font-size: clamp(10px, var(--gc-slot-size) * .15, var(--palette-ui-control-size, 14px));
+}
+.gc-solitaire-slot[data-gc-count] .gc-pc-mark { bottom: max(14%, 13px); }
 .gc-solitaire-slot:enabled:not([data-gc-stack-source]) { cursor: pointer; }
 .gc-solitaire-slot:is(:focus-visible, .selected, [data-gc-stack-over]) {
   outline: 2px solid currentColor;
@@ -79,4 +89,4 @@
 .gc-solitaire-slot [data-gc-edge="top"] b { font-size: min(40cqw, 36cqw * var(--gc-pc-scale), 88cqh, 26px * var(--gc-pc-scale)); }
 .gc-solitaire-slot [data-gc-edge="top"] svg { width: min(38cqw, 34cqw * var(--gc-pc-scale), 88cqh, 25px * var(--gc-pc-scale)); }
 .gc-solitaire-slot [data-gc-edge="center"] b { font-size: min(57cqw * var(--gc-pc-scale), 43cqh, 30px * var(--gc-pc-scale)); }
-.gc-solitaire-slot [data-gc-edge="center"] svg { width: min(57cqw * var(--gc-pc-scale), 43cqh, 32px * var(--gc-pc-scale)); }
+.gc-solitaire-slot [data-gc-edge="center"] .gc-pc-mark svg { width: min(57cqw * var(--gc-pc-scale), 43cqh, 32px * var(--gc-pc-scale)); }

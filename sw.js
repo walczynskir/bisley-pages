@@ -1,5 +1,5 @@
-const release = "1.0.0";
-const revision = "ad5a79b1b69aa60000970fef27ca2a74238e592988e0829cfd7591cc81b44581";
+const release = "1.0.1";
+const revision = "5e48f97127dc1e6e187691a57ed10fadb1de6b717409bfbe5d8c2443cb274a07";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -36,6 +36,18 @@ const files = [
   "vendor/games-chest-ui/contrast-control.css",
   "vendor/games-chest-ui/copper-portrait.webp",
   "vendor/games-chest-ui/copper-table.webp",
+  "vendor/games-chest-ui/court/jack-clubs.svg",
+  "vendor/games-chest-ui/court/jack-diamonds.svg",
+  "vendor/games-chest-ui/court/jack-hearts.svg",
+  "vendor/games-chest-ui/court/jack-spades.svg",
+  "vendor/games-chest-ui/court/king-clubs.svg",
+  "vendor/games-chest-ui/court/king-diamonds.svg",
+  "vendor/games-chest-ui/court/king-hearts.svg",
+  "vendor/games-chest-ui/court/king-spades.svg",
+  "vendor/games-chest-ui/court/queen-clubs.svg",
+  "vendor/games-chest-ui/court/queen-diamonds.svg",
+  "vendor/games-chest-ui/court/queen-hearts.svg",
+  "vendor/games-chest-ui/court/queen-spades.svg",
   "vendor/games-chest-ui/credits-notices.js",
   "vendor/games-chest-ui/credits-page.css",
   "vendor/games-chest-ui/credits-page.js",
@@ -85,6 +97,7 @@ const files = [
   "vendor/games-chest-ui/progress-overview.css",
   "vendor/games-chest-ui/progress-overview.js",
   "vendor/games-chest-ui/progress-summary.css",
+  "vendor/games-chest-ui/pwa-manifest.js",
   "vendor/games-chest-ui/settings-gear.svg",
   "vendor/games-chest-ui/shared-footer.css",
   "vendor/games-chest-ui/shared-footer.js",
@@ -134,7 +147,11 @@ self.addEventListener('message', event => {
   if (event.data === 'game-update-version') event.ports[0]?.postMessage(release);
 });
 
+importScripts('./vendor/games-chest-ui/pwa-manifest.js');
+const handleManifest = self.createGameManifestHandler(cacheName, files);
+
 self.addEventListener('fetch', event => {
+  if (handleManifest(event)) return;
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   const url = new URL(request.url);

@@ -1,6 +1,6 @@
 // The caller commits the new state immediately. Only the flight layer is transient.
 globalThis.GamesChestCardMotion = (() => {
-  const duration = { move: 220, flip: 300, deal: 280, return: 170, undo: 210, redo: 210, finish: 230 };
+  const duration = { move: 220, collect: 320, flip: 300, deal: 280, return: 170, undo: 210, redo: 210, finish: 230 };
 
   // A newly exposed reserve card has no separate DOM node before the move.
   function captureBack(node, { secondary = false } = {}) {
@@ -72,6 +72,89 @@ globalThis.GamesChestCardMotion = (() => {
       return el;
     }
 
+    function readCard(node, zone) {
+      if (!node) return null;
+      const face = node.matches('.gc-playing-card') ? node : node.querySelector('.gc-playing-card');
+      const snapshot = zone.back ? captureBack(node) : capture(node);
+      if (!snapshot?.copy) return null;
+      const { rect, copy } = snapshot;
+      copy.removeAttribute('data-state');
+      copy.removeAttribute('data-note');
+      // Keep the indices and artwork in place when leaving the table container.
+      if (face && !zone.back) {
+        const parts = '.gc-pc-art, .gc-pc-corner';
+        const originals = face.querySelectorAll(parts);
+        copy.querySelectorAll(parts).forEach((part, i) => {
+          part.style.transform = win.getComputedStyle(originals[i]).transform;
+        });
+      }
+      // A bounding box encloses the rotated card. Rotate its actual dimensions
+      // on the flight, independently of any face-down flip.
+      const frame = face?.closest('.gc-hand-slot') || node;
+      const style = win.getComputedStyle(frame);
+      const matrix = new win.DOMMatrix(style.transform === 'none' ? undefined : style.transform);
+      const angle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI + (parseFloat(style.rotate) || 0);
+      const sideways = zone.back && rect.width > rect.height;
+      const width = sideways ? rect.height : angle ? frame.offsetWidth : rect.width;
+      const height = sideways ? rect.width : angle ? frame.offsetHeight : rect.height;
+      return {
+        rect: { width, height, left: rect.left + (rect.width - width) / 2, top: rect.top + (rect.height - height) / 2 },
+        angle: sideways ? 90 : angle, copy, target: zone.stack ? null : face || node
+      };
+    }
+
+    // Match opaque identities independently of sorting. A short fan of backs
+    // can represent many cards. Read each changed zone on its side of render().
+    function indexZones(zones) {
+      const positions = new Map();
+      for (const zone of zones) {
+        let nodes;
+        const read = i => {
+          nodes ??= Array.from(zone.nodes());
+          return readCard(nodes[Math.min(i, nodes.length - 1)], zone);
+        };
+        zone.cards.forEach((id, i) => positions.set(id, { zone, i, read: () => read(i) }));
+      }
+      return positions;
+    }
+
+    function transition(before, after, render, { mode = 'move', dealer, durationMs } = {}) {
+      cancel();
+      if (!active()) {
+        render();
+        return Promise.resolve();
+      }
+      const previous = indexZones(before);
+      const next = indexZones(after);
+      const changes = [];
+      for (const [id, dest] of next) {
+        const src = previous.get(id);
+        if (!dealer && (!src || (src.zone.id === dest.zone.id && !!src.zone.back === !!dest.zone.back))) continue;
+        changes.push({ src, dest, from: dealer ? null : src.read() });
+      }
+      // Render exactly once, synchronously, even with no visible transfers.
+      render();
+      if (!changes.length) return Promise.resolve();
+      let origin;
+      if (dealer) {
+        const node = dealer();
+        if (!node) return Promise.resolve();
+        origin = captureBack(node);
+        const { rect } = origin;
+        const width = Math.min(42, Math.max(22, rect.height));
+        origin.rect = { width, height: width * 1.48, left: rect.left + (rect.width - width) / 2,
+          top: rect.top + (rect.height - width * 1.48) / 2 };
+        // One circuit per card, in the physical seat order supplied by the game.
+        changes.sort((a, b) => a.dest.i - b.dest.i);
+      } else if (mode === 'collect') {
+        changes.sort((a, b) => a.src.i - b.src.i);
+      }
+      const moves = changes.map(({ src, dest, from }) => ({
+        from: origin || from, to: dest.read(), flip: (dealer ? true : !!src.zone.back) !== !!dest.zone.back
+      }));
+      return play(moves, mode, { durationMs });
+    }
+
     async function play(moves, mode = 'move', { durationMs = duration[mode] } = {}) {
       cancel();
       if (!active() || !moves.length) return;
@@ -87,8 +170,8 @@ globalThis.GamesChestCardMotion = (() => {
       try {
         // Measure the whole group before inserting any clones or hiding faces.
         const flights = moves.map(({ from, to, under, flip = mode === 'flip' }) => ({
-          start: from?.rect ? from : capture(from), end: capture(to), flip, under,
-          target: to?.matches('.gc-playing-card') ? to : to?.querySelector('.gc-playing-card')
+          start: from?.rect ? from : capture(from), end: to?.rect ? to : capture(to), flip, under,
+          target: to?.rect ? to.target : to?.matches('.gc-playing-card') ? to : to?.querySelector('.gc-playing-card')
         }));
         // Seven cards in flight for a 40-card deal. Bound the wait for larger packs.
         const dealStep = Math.min(40, 1600 / Math.max(1, flights.length - 1));
@@ -116,10 +199,12 @@ globalThis.GamesChestCardMotion = (() => {
           if (target) hidden.add(target);
           const x = a.left + a.width / 2 - b.left - b.width / 2;
           const y = a.top + a.height / 2 - b.top - b.height / 2;
+          const angle = start.angle || 0;
+          const turnBy = (end.angle || 0) - angle;
           const transform = (progress, lift) => {
             const t = 1 - progress;
             return 'translate3d(' + x * t + 'px,' + (y * t - lift) + 'px,0)' +
-              ' scale(' + (progress + t * a.width / b.width) + ',' + (progress + t * a.height / b.height) + ')';
+              ' rotate(' + (angle + progress * turnBy) + 'deg) scale(' + (progress + t * a.width / b.width) + ',' + (progress + t * a.height / b.height) + ')';
           };
           const lift = Math.min(12, Math.hypot(x, y) * .05, Math.min(a.top, b.top) * .35);
           // Waiting cards stay in their original pile order. Each departing card
@@ -181,7 +266,7 @@ globalThis.GamesChestCardMotion = (() => {
     listen(root, 'pointerdown');
     listen(root, 'keydown');
     return {
-      capture, captureBack, play, cancel,
+      capture, captureBack, play, transition, cancel,
       setEnabled(value) { enabled = !!value; if (!enabled) cancel(); },
       destroy() { cancel(); events.abort(); }
     };

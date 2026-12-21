@@ -389,3 +389,42 @@ export function mountSettingsDialog(dialog, {
     }
   };
 }
+
+/** Only games that edit players on the board need a lock. */
+export function mountSeatSettings(dialog, { table, editor, avatarEditingText, onVisible, onLocked }) {
+  const host = dialog.querySelector('[data-gc-settings-seats]');
+  const fields = [['show-avatars', 'visible', 'visibleDetail', onVisible]];
+  if (onLocked) fields.push(['lock-avatar-editing', 'label', 'detail', onLocked]);
+  host.innerHTML = fields.map(([id]) => `<div class="setting-item">
+    <div class="setting-row">
+      <label for="${id}"><input type="checkbox" id="${id}"><span class="setting-caption">
+        <span id="${id}-label"></span><small class="setting-timing"></small>
+      </span></label>
+      <button type="button" class="setting-info gc-dialog-button" aria-controls="${id}-note" aria-expanded="false">ⓘ</button>
+    </div>
+    <p id="${id}-note" class="setting-description" hidden></p>
+  </div>`).join('') + '<div id="seat-editors"></div>';
+  const items = fields.map(([id, label, detail, commit]) => {
+    const input = host.querySelector('#' + id);
+    input.addEventListener('change', () => commit(input.checked));
+    const item = input.closest('.setting-item');
+    return (language, checked) => {
+      const [, , , timing, info] = copy[language] ?? copy.en;
+      input.checked = checked;
+      const title = avatarEditingText(label, language);
+      item.querySelector('#' + id + '-label').textContent = title;
+      item.querySelector('.setting-timing').textContent = timing;
+      item.querySelector('.setting-info').setAttribute('aria-label', info + ' · ' + title);
+      item.querySelector('.setting-description').textContent = avatarEditingText(detail, language);
+    };
+  });
+  const editors = host.querySelector('#seat-editors');
+  return {
+    render({ language, showAvatars = true, avatarEditingLocked = false }, players) {
+      table.dataset.gcSeatStyle = showAvatars ? 'mini' : 'names';
+      items[0](language, showAvatars);
+      items[1]?.(language, avatarEditingLocked);
+      editor.renderSettings(editors, players);
+    }
+  };
+}

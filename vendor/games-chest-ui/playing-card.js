@@ -50,7 +50,10 @@ globalThis.GamesChestPlayingCard = (() => {
       }
       mark.innerHTML = '<b></b><svg viewBox="-50 -50 100 100">' + pip(0,0,100) + '</svg>';
       mark.firstChild.textContent = index;
-      return node;
+      // Only a fully exposed card may switch faces when resized. The tableau
+      // can also cover it later by changing its physical edge.
+      if (format === 'mini' || edge !== 'center' ||
+          !(Object.hasOwn(positions, rank) || Object.hasOwn(court, rank))) return node;
     }
 
     const portrait = Object.hasOwn(court, rank) ? court[rank] : null;
@@ -68,8 +71,8 @@ globalThis.GamesChestPlayingCard = (() => {
     }
     const indexArt = format === 'trick' ? '<g class="gc-pc-corner">' + corner + '</g>' : corner;
     const center = format === 'trick' ? '<g class="gc-pc-art">' + art + '</g>' : art;
-    node.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 148">' +
-      (hand ? art : center + indexArt + '<g transform="rotate(180 50 74)">' + indexArt + '</g>') + '</svg>';
+    node.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" viewBox="0 0 100 148">' +
+      (hand ? art : center + indexArt + '<g transform="rotate(180 50 74)">' + indexArt + '</g>') + '</svg>');
     if (portrait) {
       const file = new URL('court/' + portrait + '-' + suit + '.svg', assets);
       node.querySelector('image').setAttribute('href', file.href);

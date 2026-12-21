@@ -96,6 +96,19 @@
   color: var(--palette-suit-black);
 }
 .gc-pc-solitaire.gc-pc-red { color: var(--palette-suit-red); }
+/* Query the card itself, not the board. Covered marks still resolve their
+   overlap from the pile container, even after a change of orientation. */
+.gc-pc-solitaire[data-gc-edge="center"] { container: gc-solitaire-card / size; }
+.gc-pc-solitaire > svg { display: none; }
+@container gc-solitaire-card (min-width: 80px) and (min-height: 112px) {
+  .gc-pc-solitaire[data-gc-edge="center"] > .gc-pc-mark:has(+ svg) { visibility: hidden; }
+  .gc-pc-solitaire[data-gc-edge="center"] > svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+}
 :is(html.large, body.large, [data-large-text]) .gc-pc-solitaire { --gc-pc-scale: 1.12; }
 .gc-pc-mark {
   position: absolute;

@@ -4,7 +4,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js'
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
-import { suits, suit, rank, deal, move, targets, collected, outcome, variants } from './engine.js';
+import { suits, suit, rank, deal, move, accepts, targets, collected, outcome, variants } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js';
 import { mergeProgress, updateRewards, validResult } from './progress.js';
 import { migrateSave } from './migration.js';
@@ -172,6 +172,7 @@ function focusCard(i) {
 
 const stack = GamesChestCardStack.mount(felt, {
   key: i => i, motion,
+  canDrop: (from, to) => accepts(game.piles, from, to, game.variant),
   onSelect(ref, target) {
     selected = ref;
     draw();

@@ -96,6 +96,11 @@ body {
 #felt .gc-solitaire-slot.legal { outline-style: dashed; }
 #felt .gc-solitaire-slot:focus-visible { box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white; }
 #felt .gc-solitaire-slot.selected { transform: translateY(-2px); }
+#felt .gc-solitaire-slot[data-gc-stack-over] {
+  outline: 3px solid #ffc428;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #332706;
+}
 .bisley-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3%; padding: 6% 9%; }
 .bisley-preview .gc-solitaire-pile { min-height: 100%; }
 #log, #log-sort { max-width: 24em; margin: auto; }

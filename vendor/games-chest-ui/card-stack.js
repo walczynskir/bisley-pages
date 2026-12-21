@@ -1,6 +1,6 @@
 // A controlled stack. The game owns the selection and validates every move.
 globalThis.GamesChestCardStack = (() => {
-  function mount(root, { key, onSelect, onMove, onDoubleTap, motion, doubleTapMs = 400 }) {
+  function mount(root, { key, onSelect, onMove, canDrop, onDoubleTap, motion, doubleTapMs = 400 }) {
     const bindings = new WeakMap();
     const events = new AbortController();
     const doc = root.ownerDocument;
@@ -71,7 +71,8 @@ globalThis.GamesChestCardStack = (() => {
       const button = control(event.target);
       const entry = bindings.get(button);
       if (!entry?.movable) return;
-      gesture = { button, entry, id: event.pointerId, x: event.clientX, y: event.clientY };
+      gesture = { button, entry, id: event.pointerId, x: event.clientX, y: event.clientY,
+        touch: event.pointerType === 'touch' };
     }
 
     function lift(g) {
@@ -102,7 +103,9 @@ globalThis.GamesChestCardStack = (() => {
       }
       // A fingertip and a card can otherwise hide the entire destination.
       const bounds = g.button.getBoundingClientRect();
-      g.offsetY = Math.min(64, bounds.height * .8);
+      g.offsetY = g.touch ? Math.min(64, bounds.height * .8) : 0;
+      g.centerX = bounds.left + bounds.width / 2 - g.x;
+      g.centerY = bounds.top + bounds.height / 2 - g.y;
       g.preview = layer;
       clearTap();
       for (const source of g.cards) source.setAttribute('data-gc-stack-lifted', '');
@@ -110,10 +113,26 @@ globalThis.GamesChestCardStack = (() => {
       return true;
     }
 
-    function targetAt(event) {
-      const hit = doc.elementFromPoint(event.clientX, event.clientY);
+    function targetAt(x, y) {
+      const hit = doc.elementFromPoint(x, y);
       const pile = hit?.closest('[data-gc-stack-pile]');
       return control(pile ? pile.lastElementChild : hit);
+    }
+
+    // Resolve the final pointerup coordinates too, even without a last pointermove.
+    function position(g, event) {
+      const x = event.clientX;
+      const y = event.clientY - Math.min(g.offsetY, event.clientY / 2);
+      g.preview.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      const direct = targetAt(x, event.clientY);
+      const accepts = button => button && !g.cards.includes(button) &&
+        (!canDrop || canDrop(g.entry.ref, bindings.get(button).ref));
+      if (accepts(direct)) return direct;
+      if (canDrop) {
+        const visible = targetAt(x + g.centerX, y + g.centerY);
+        if (accepts(visible)) return visible;
+      }
+      return null;
     }
 
     function move(event) {
@@ -126,13 +145,11 @@ globalThis.GamesChestCardStack = (() => {
         root.setPointerCapture(g.id);
       }
       event.preventDefault();
-      const y = event.clientY - Math.min(g.offsetY, event.clientY / 2);
-      g.preview.style.transform = 'translate3d(' + event.clientX + 'px,' + y + 'px,0)';
-      const target = targetAt(event);
+      const target = position(g, event);
       if (target !== g.target) {
         g.target?.removeAttribute('data-gc-stack-over');
         g.target = target;
-        if (target && !g.cards.includes(target)) target.setAttribute('data-gc-stack-over', '');
+        target?.setAttribute('data-gc-stack-over', '');
       }
     }
 
@@ -150,10 +167,10 @@ globalThis.GamesChestCardStack = (() => {
     function end(event) {
       const g = gesture;
       if (!g || g.id !== event.pointerId) return;
-      const target = g.preview && targetAt(event);
+      const target = g.preview && position(g, event);
       const origins = motion && g.preview ? Array.from(g.preview.children, motion.capture) : null;
       cancel();
-      if (target && control(g.button) && !g.cards.includes(target)) {
+      if (target && control(g.button)) {
         const to = bindings.get(target).ref;
         if (!origins) return onMove(g.entry.ref, to);
         if (onMove(g.entry.ref, to, origins) !== false) return;

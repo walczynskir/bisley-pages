@@ -21,7 +21,8 @@ button[data-gc-stack-card][data-gc-stack-over] {
   box-shadow: 0 0 0 2px var(--palette-paper);
   outline-offset: -3px;
 }
-[data-gc-stack-lifted] { opacity: .35; }
+/* Keep the slot in place for hit testing and the return animation. */
+[data-gc-stack-lifted] { opacity: 0 !important; }
 .gc-stack-preview {
   position: fixed;
   top: 0;

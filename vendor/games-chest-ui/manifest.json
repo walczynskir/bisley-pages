@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.1.1",
-  "revision": "48bcecd7aa7d99af764c1911e554297c1220b2f3",
+  "version": "1.1.2",
+  "revision": "36206407f6ac7a59c9543cae725cf844e5f23149",
   "game": "bisley",
   "profile": "starter",
   "modules": [
@@ -121,7 +121,7 @@
     "card-motion.css": "fe069e25b9d1c1b6c703bb0e4f98c9adb48329c49fde55a06d85abcd2ba29ff9",
     "card-motion.js": "6adc5b831c2262213cc2a6e090117fd8a2300730d5acfcd54414d2079d7d2215",
     "card-stack.js": "9ecadc3b5de71ed3e10476e5d92787082d81c847eb006c112fc022a814332466",
-    "card-stack.css": "51b16055bddc7592169f950ee3873242f3e4f098e32f0755ce54657f5dce8e43",
+    "card-stack.css": "5da01c0dec23190d9e625aef536357f177b706919ecaa9f43c1cd2769e6358f5",
     "solitaire-layout.js": "3f66f331a6f9d67edfed81c3b085823faa7a9ec4f2a14c044a7c8e47542bbfcc",
     "solitaire-layout.css": "b5019a7215b7409d12ee20c46103ece6110d84747a033426b0852f3540133c32",
     "solitaire-panel.css": "14fd8299a0f30264d40478078a5b10857ff9ef93beddf165a0de8850c449d818",

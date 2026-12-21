@@ -1,6 +1,6 @@
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
@@ -117,6 +117,7 @@ const renderHelp = GamesChestHelpDialog.mount(byId('help-dialog'), {
   opener: byId('help'),
   restoreFocus: () => GamesChestToolbar.focus(byId('help')),
 });
+bindSettingsInfo(byId('new-game-dialog'));
 const settings = mountSettingsDialog(byId('settings'), {
   opener: byId('settings-button'),
   sharedWindow: true,

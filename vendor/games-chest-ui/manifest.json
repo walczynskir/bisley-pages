@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.1.3",
-  "revision": "b5c913b95f68b182fd841670f77859bb14cf2b9f",
+  "version": "1.2.0",
+  "revision": "04c3feddc0c7498d8c99be3220b2b6eb10c32db5",
   "game": "bisley",
   "profile": "starter",
   "modules": [
@@ -102,8 +102,8 @@
     "language-flags.png": "191ce25120ed6cd0a7d3763b59b66a5e13d89c09a1f01c6dc95e299ddad163b1",
     "shared-preferences.js": "b504d71c2071ccc005cf80adaabc0ab4ac3bc21f34b623a1aa6b3daf0a855550",
     "shared-progress-backup.js": "bdf791438679efd5cd305d74f8995401dcabc6db1f32fe66d0305774c1535402",
-    "shared-settings.css": "0ac4af1553c9f81cd1ae111c8e586ff845e8c431f5d3cdc8c4ac454d10acd8e3",
-    "shared-settings.js": "3adf1ba2ec4f48d59adadba1a353cb1df1c6c4f3f9cd073f90ea14d036e21219",
+    "shared-settings.css": "e82b1a072ad059e07ec7a7d66a24e0d7c617f7c9ae3b94cd73dae511ca28fbba",
+    "shared-settings.js": "154e22d4f714c0cdc45268dd20d82a7ab62c5632ae67eca911c8215f6bd411a4",
     "shared-theme-components.css": "62b4bfd8da00ea10edc7087454a7e45512be3b9190a80cdbc1bdaec1ba5b654f",
     "shared-theme-gallery.css": "aa5abae013eb1c9b9b0091e53553303d7868d55da4fda65dba83cd4e415aa052",
     "shared-theme-gallery.js": "8673eb6b64408fa7c9aba179599cc5dfc57e5bf4971dcf15ac499908276f0364",

@@ -9,7 +9,6 @@ body {
 #variants:not([hidden]) { display: grid; gap: .6em; }
 #variants label { position: relative; cursor: pointer; }
 #variants .gc-new-game-dialog__option { display: grid; gap: .25em; padding: .6em .8em; }
-#variants .gc-new-game-dialog__option > span { font-size: .92em; }
 #variant-label { overflow-wrap: anywhere; }
 #base-label { font-weight: normal; }
 @media (max-width: 430px) {

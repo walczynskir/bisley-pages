@@ -168,7 +168,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.1.5</span>
+    <span id="footer-version" translate="no">v1.1.6</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -222,20 +222,18 @@
       <div class="gc-new-game-dialog__body">
         <p id="reset-warning" data-gc-dialog-warning data-copy="abandon"></p>
         <div id="variants" role="radiogroup" aria-labelledby="variant-title">
-          <strong id="variant-title" data-copy="variant"></strong>
+          <div data-gc-info-for="variant-info"><strong id="variant-title" data-copy="variant"></strong></div>
+          <div id="variant-info" class="setting-description" hidden>
+            <p><strong data-copy="classic"></strong> · <span data-copy="classicRule"></span></p>
+            <p><strong data-copy="easy"></strong> · <span data-copy="easyRule"></span></p>
+          </div>
           <label>
             <input type="radio" name="variant" value="classic" checked>
-            <span class="gc-new-game-dialog__option">
-              <strong data-copy="classic"></strong>
-              <span data-copy="classicRule"></span>
-            </span>
+            <span class="gc-new-game-dialog__option" data-copy="classic"></span>
           </label>
           <label>
             <input type="radio" name="variant" value="easy">
-            <span class="gc-new-game-dialog__option">
-              <strong data-copy="easy"></strong>
-              <span data-copy="easyRule"></span>
-            </span>
+            <span class="gc-new-game-dialog__option" data-copy="easy"></span>
           </label>
         </div>
       </div>

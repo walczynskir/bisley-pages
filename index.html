@@ -123,6 +123,7 @@
       </nav>
       <section id="board" class="gc-solitaire-panel" data-gc-game-panel aria-label="Bisley">
         <div class="gc-solitaire-panel__progress">
+          <span id="variant-label"></span>
           <span id="base-label" data-copy="bases"></span>
           <progress id="meter" aria-labelledby="base-label" max="52"></progress>
           <bdi id="score" dir="ltr"></bdi>
@@ -167,7 +168,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.0.1</span>
+    <span id="footer-version" translate="no">v1.1.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -192,13 +193,17 @@
     <p data-copy="rules"></p>
     <p data-copy="baseHelp"></p>
     <p data-copy="playHelp"></p>
+    <p><strong data-copy="classic"></strong> · <span data-copy="classicRule"></span></p>
+    <p><strong data-copy="easy"></strong> · <span data-copy="easyRule"></span></p>
+    <p data-copy="variantHelp"></p>
     <p data-copy="inputHelp"></p>
     <p data-copy="undoHelp"></p>
     <p data-copy="resume"></p>
   </dialog>
 
   <dialog id="progress">
-    <dl id="progress-metrics"></dl>
+    <div id="variant-stats"></div>
+    <p data-copy="sharedRewards"></p>
   </dialog>
 
   <dialog id="game-picker"></dialog>
@@ -216,6 +221,23 @@
       <header class="gc-new-game-dialog__header"><h2 data-copy="newGame">Nowa gra</h2></header>
       <div class="gc-new-game-dialog__body">
         <p id="reset-warning" data-gc-dialog-warning data-copy="abandon"></p>
+        <div id="variants" role="radiogroup" aria-labelledby="variant-title">
+          <strong id="variant-title" data-copy="variant"></strong>
+          <label>
+            <input type="radio" name="variant" value="classic" checked>
+            <span class="gc-new-game-dialog__option">
+              <strong data-copy="classic"></strong>
+              <span data-copy="classicRule"></span>
+            </span>
+          </label>
+          <label>
+            <input type="radio" name="variant" value="easy">
+            <span class="gc-new-game-dialog__option">
+              <strong data-copy="easy"></strong>
+              <span data-copy="easyRule"></span>
+            </span>
+          </label>
+        </div>
       </div>
       <div class="gc-new-game-dialog__footer">
         <div class="gc-new-game-dialog__actions">

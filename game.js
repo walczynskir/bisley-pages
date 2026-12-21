@@ -4,9 +4,9 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js'
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
-import { suits, suit, rank, deal, move, targets, collected, outcome } from './engine.js';
+import { suits, suit, rank, deal, move, targets, collected, outcome, variants } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js';
-import { mergeProgress, updateRewards } from './progress.js';
+import { mergeProgress, updateRewards, validResult } from './progress.js';
 import { migrateSave } from './migration.js';
 
 const storageKey = 'bisley';
@@ -20,10 +20,10 @@ const { standardIds, scenicIds } = gallery.catalogue;
 const themeIds = [...standardIds, ...scenicIds];
 const schema = {
   game: storageKey, languages,
-  options: { undo: value => typeof value === 'boolean' },
+  options: { undo: value => typeof value === 'boolean', variant: value => variants.includes(value) },
   validProgress: data => data && typeof data.results === 'object' && data.results &&
     !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
-      validId(id) && ['won', 'lost', 'interrupted'].includes(value)) &&
+      validId(id) && validResult(value)) &&
     Object.keys(data).length === 2 && Array.isArray(data.unlocked) && data.unlocked.every(theme => scenicIds.includes(theme)),
 };
 function read(key) {
@@ -41,6 +41,7 @@ let preferences = {
   theme: [...standardIds, ...progress.unlocked].includes(previous.theme) ? previous.theme : 'classic',
   large: previous.large === true, contrast: previous.contrast === true,
   undo: previous.undo === true,
+  variant: variants.includes(previous.variant) ? previous.variant : 'classic',
 };
 let game = resume(saved.match);
 let stats = updateRewards(progress);
@@ -52,7 +53,7 @@ const pending = () => game.moves.length > 0 && !progress.results[game.id];
 
 function recordResult(result) {
   if (!result || !pending()) return;
-  progress.results[game.id] = result;
+  progress.results[game.id] = { variant: game.variant, result };
   stats = updateRewards(progress);
 }
 
@@ -83,8 +84,35 @@ const refreshHeader = mountGameHeader(byId('game-header'), {
 const renderProgress = GamesChestProgressOverview.mount({
   trigger: byId('my-progress'),
   dialog: byId('progress'),
-  metricsList: byId('progress-metrics'),
+  beforeOpen: renderVariantStats,
 });
+function renderVariantStats() {
+  const text = labels();
+  const number = new Intl.NumberFormat(preferences.language);
+  const percent = new Intl.NumberFormat(preferences.language, { style:'percent', maximumFractionDigits:1 });
+  byId('variant-stats').replaceChildren(...variants.map(id => {
+    const { completed, wins, losses } = stats.byVariant[id];
+    const total = wins + losses;
+    const section = document.createElement('section');
+    section.dataset.variant = id;
+    const title = document.createElement('h3');
+    title.textContent = text[id];
+    const list = document.createElement('dl');
+    list.className = 'gc-progress-overview__metrics';
+    for (const [label, value] of [[text.attempts, number.format(completed)], [text.wins, number.format(wins)],
+      [text.losses, number.format(losses)], [text.winRate, total ? percent.format(wins / total) : '—']]) {
+      const row = document.createElement('div');
+      const term = document.createElement('dt');
+      const count = document.createElement('dd');
+      term.textContent = label;
+      count.textContent = value;
+      row.append(term, count);
+      list.append(row);
+    }
+    section.append(title, list);
+    return section;
+  }));
+}
 const renderHelp = GamesChestHelpDialog.mount(byId('help-dialog'), {
   opener: byId('help'),
   restoreFocus: () => GamesChestToolbar.focus(byId('help')),
@@ -151,7 +179,7 @@ const stack = GamesChestCardStack.mount(felt, {
   },
   onMove: play,
   onDoubleTap(from) {
-    const bases = targets(game.piles, from).filter(i => i >= 13);
+    const bases = targets(game.piles, from, game.variant).filter(i => i >= 13);
     const to = rank(game.piles[from].at(-1)) === 13 ? bases.at(-1) : bases[0];
     return to !== undefined && play(from, to);
   },
@@ -168,8 +196,8 @@ felt.addEventListener('keydown', event => {
 
 function draw() {
   const text = labels();
-  const possible = selected == null ? [] : targets(game.piles, selected);
-  const result = outcome(game.piles);
+  const possible = selected == null ? [] : targets(game.piles, selected, game.variant);
+  const result = outcome(game.piles, game.variant);
   const count = collected(game.piles);
   // In portrait, give the longer group more room without moving the bases.
   const weight = group => Math.max(6, ...group.map(pile => pile.length));
@@ -178,6 +206,7 @@ function draw() {
   byId('columns').style.setProperty('--first', first + 'fr');
   byId('columns').style.setProperty('--second', second + 'fr');
   byId('score').textContent = count + ' / 52';
+  byId('variant-label').textContent = text[game.variant];
   byId('meter').value = count;
   const prompt = selected == null ? 'choose' : possible.length ? 'land' : 'blocked';
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
@@ -187,17 +216,18 @@ function draw() {
     GamesChestSolitaireLayout.renderPile(hosts[i], {
       kind: base ? 'foundation' : 'tableau',
       cards: pile.map(card), label: pileName(i),
-      marker: kingSuit ? 'K' + kingSuit : '',
+      marker: kingSuit ? 'K' + kingSuit : game.variant === 'easy' && !base ? '+' : '',
       bind(button, { card, top, empty }) {
         if (empty && kingSuit) button.firstElementChild.dataset.gcSuit = kingSuit;
-        if (!top || (!base && empty)) {
+        if (!top || (!base && empty && game.variant !== 'easy')) {
           button.disabled = true;
           return;
         }
         const legal = possible.includes(i);
-        stack.bind(button, { ref: i, value: card?.id, selected, movable: !base && !result, legal });
+        stack.bind(button, { ref: i, value: card?.id, selected, movable: !base && !empty && !result, legal });
+        if (!base && empty) button.setAttribute('aria-label', text.emptyColumn + ' ' + (i + 1));
         if (legal) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' · ' + text.land);
-        if (base && !legal) button.tabIndex = -1;
+        if ((base || empty) && !legal) button.tabIndex = -1;
       },
     });
   }
@@ -222,11 +252,21 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 
 const reset = byId('new-game-dialog');
 const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
+const variantChoice = reset.querySelector('form').elements.variant;
+function chooseGame(opener, showVariants) {
+  byId('reset-warning').hidden = !pending();
+  byId('variants').hidden = !showVariants;
+  variantChoice.value = preferences.variant;
+  openReset({ opener });
+}
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
-  startId: 'new-game', dialog: reset,
-  onStart: opener => pending() ? openReset({ opener }) : restart(),
+  startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
+  onOptions: opener => chooseGame(opener, true),
+  onStart: opener => pending() ? chooseGame(opener, false) : restart(),
 });
-reset.addEventListener('close', () => { if (reset.returnValue === 'restart') restart(); });
+reset.addEventListener('close', () => {
+  if (reset.returnValue === 'restart') restart(variantChoice.value);
+});
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
 const defeat = byId('defeat');
@@ -242,9 +282,10 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart() {
+function restart(variant = preferences.variant) {
   recordResult('interrupted');
-  game = newMatch();
+  game = newMatch(variant);
+  preferences.variant = variant;
   drawer.reset();
   commit();
 }
@@ -253,7 +294,7 @@ function commit() {
   stack.reset();
   motion.cancel();
   selected = null;
-  const result = outcome(game.piles);
+  const result = outcome(game.piles, game.variant);
   recordResult(result);
   save();
   render();
@@ -304,7 +345,7 @@ function renderMoves() {
   const replay = deal(game.cards);
   const names = game.moves.slice(0, game.cursor).map(([from, to]) => {
     const name = card(replay[from].at(-1)).label;
-    move(replay, from, to);
+    move(replay, from, to, game.variant);
     return name;
   });
   for (let offset = 0; offset < game.cursor; offset++) {
@@ -367,12 +408,12 @@ function render() {
   byId('fullscreen').querySelector('[data-gc-toolbar-label]').textContent = fullscreen ? text.exitFullscreen : text.fullscreen;
   updateTheme(gallery.catalogue.name(preferences.theme, preferences.language), text.theme);
   byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = preferences.theme;
-  updateNewGame({ label: text.newGame, confirmStart: pending() });
+  updateNewGame({ label: text.newGame, startLabel: text.newGame + ' · ' + text[preferences.variant],
+    optionsLabel: text.chooseVariant, confirmStart: pending() });
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
     language: preferences.language, primary: { kind: 'completed', count: stats.completed },
-    metrics: () => [[text.attempts, stats.completed], [text.wins, stats.wins], [text.losses, stats.losses]],
     rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
@@ -428,7 +469,10 @@ file.addEventListener('change', async () => {
   if (!source) return;
   try {
     if (source.size > GamesChestBackup.maxBytes) throw Error();
-    imported = GamesChestBackup.parse(await source.text(), schema);
+    const content = await source.text();
+    const legacy = JSON.parse(content)?.configuration?.options?.variant === undefined;
+    imported = GamesChestBackup.parse(content, legacy ? { ...schema, options: { undo: schema.options.undo } } : schema);
+    if (legacy) imported.preferences.variant = 'classic';
     if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
     confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
@@ -436,7 +480,7 @@ file.addEventListener('change', async () => {
     status.textContent = labels()[({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError'];
   } finally { file.value = ''; }
 });
-recordResult(outcome(game.piles));
+recordResult(outcome(game.piles, game.variant));
 save();
 render();
 GamesChestWelcome.mount({

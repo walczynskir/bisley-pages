@@ -155,6 +155,52 @@ globalThis.GamesChestCardMotion = (() => {
       return play(moves, mode, { durationMs });
     }
 
+    // A new move supersedes its predecessor. A resize only ends the flight,
+    // the committed result still belongs to the same position.
+    let presentation = 0;
+    async function playSolitaire(moves, mode, { result, onWin, onLoss } = {}) {
+      const turn = ++presentation;
+      await play(moves, result === 'won' ? 'finish' : mode);
+      if (turn !== presentation || events.signal.aborted) return;
+      if (result === 'won') onWin?.();
+      if (result === 'lost' && !doc.querySelector('dialog[open]')) onLoss?.();
+    }
+
+    function dealSolitaire({ groups, stock, reserve, reserveCount = 1 }) {
+      ++presentation;
+      cancel();
+      if (!active() || doc.querySelector('dialog[open]')) return Promise.resolve();
+      // Deal across one band of columns at a time (e.g. 7 + 6 on a phone).
+      // Slot stride can differ between short and tall piles in the same band.
+      const targets = groups.flatMap(group => {
+        const piles = Array.from(group.querySelectorAll('.gc-solitaire-pile'), pile => ({
+          row: Math.round(pile.getBoundingClientRect().top),
+          slots: pile.querySelectorAll('.gc-solitaire-slot:not(.gc-solitaire-empty)')
+        }));
+        return piles.flatMap(({ row, slots }) => Array.from(slots, (to, depth) => ({ row, depth, to })))
+          .sort((a, b) => a.row - b.row || a.depth - b.depth).map(item => item.to);
+      });
+      if (!targets.length) return Promise.resolve();
+      const from = captureBack(stock || targets[0]);
+      if (!stock) {
+        const bounds = root.getBoundingClientRect();
+        const { width, height } = from.rect;
+        from.rect = { width, height, left: bounds.left + (bounds.width - width) / 2,
+          top: bounds.top + (bounds.height - height) / 2 };
+      }
+      const moves = [];
+      if (reserve && reserveCount > 0) {
+        // Only the top face exists in the DOM. Keep the backs underneath it
+        // until that face lands, without asking the game for any hidden ranks.
+        const back = captureBack(reserve);
+        back.coveredBy = reserve.querySelector('.gc-playing-card');
+        for (let i = 1; i < reserveCount; i++) moves.push({ from, to: back });
+        moves.push({ from, to: reserve, flip: true });
+      }
+      for (const to of targets) moves.push({ from, to, flip: !to.querySelector('.gc-pc-back') });
+      return play(moves, 'deal');
+    }
+
     async function play(moves, mode = 'move', { durationMs = duration[mode] } = {}) {
       cancel();
       if (!active() || !moves.length) return;
@@ -174,6 +220,7 @@ globalThis.GamesChestCardMotion = (() => {
           target: to?.rect ? to.target : to?.matches('.gc-playing-card') ? to : to?.querySelector('.gc-playing-card')
         }));
         // Seven cards in flight for a 40-card deal. Bound the wait for larger packs.
+        const covered = new Map();
         const dealStep = Math.min(40, 1600 / Math.max(1, flights.length - 1));
         let delay = 0;
         for (const [i, { start, end, flip, target, under }] of flights.entries()) {
@@ -219,12 +266,17 @@ globalThis.GamesChestCardMotion = (() => {
           const timing = { duration: durationMs, delay, easing: 'cubic-bezier(.25,.55,.3,1)', fill: 'forwards' };
           const travel = flight.animate(frames, timing);
           animations.push(travel);
+          if (end.coveredBy) {
+            if (!covered.has(end.coveredBy)) covered.set(end.coveredBy, []);
+            covered.get(end.coveredBy).push(flight);
+          }
           if (mode === 'deal' && target) {
             // Hand each card back as it lands, avoiding a whole-board repaint at the end.
             travel.finished.then(() => {
               if (current !== batch) return;
               target.removeAttribute('data-gc-motion-pending');
               hidden.delete(target);
+              covered.get(target)?.forEach(back => back.remove());
               flight.remove();
             }, () => {});
           }
@@ -266,7 +318,7 @@ globalThis.GamesChestCardMotion = (() => {
     listen(root, 'pointerdown');
     listen(root, 'keydown');
     return {
-      capture, captureBack, play, transition, cancel,
+      capture, captureBack, play, transition, cancel, dealSolitaire, playSolitaire,
       setEnabled(value) { enabled = !!value; if (!enabled) cancel(); },
       destroy() { cancel(); events.abort(); }
     };

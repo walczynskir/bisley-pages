@@ -1,5 +1,5 @@
 /* Hide the paper and border of an incoming solitaire card, keeping its hit area. */
-.playing-card:has(> .gc-pc-solitaire[data-gc-motion-pending]),
+:is(.playing-card, .gc-solitaire-slot):has(> .gc-pc-solitaire[data-gc-motion-pending]),
 [data-gc-motion-pending] { opacity: 0 !important; }
 .gc-card-motion {
   position: fixed;

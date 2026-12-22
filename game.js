@@ -290,31 +290,45 @@ function restart(variant = preferences.variant) {
   preferences.variant = variant;
   drawer.reset();
   commit();
+  showDeal();
+}
+
+function showDeal() {
+  motion.dealSolitaire({
+    groups: [byId('bases'), byId('columns')],
+  });
 }
 
 function commit() {
   stack.reset();
-  motion.cancel();
   selected = null;
   const result = outcome(game.piles, game.variant);
   recordResult(result);
   save();
   render();
-  GameVictory(result === 'won', labels().win, felt);
-  if (result === 'lost') {
-    byId('defeat-reason').textContent = labels().noJumps;
-    defeatWindow.render({ heading: labels().defeat, closeLabel: labels().close });
-    defeatWindow.open();
-  }
+  GameVictory(false);
+  return result;
+}
+
+function animateMove(flights, mode, result) {
+  motion.playSolitaire(flights, mode, {
+    result,
+    onWin: () => GameVictory(true, labels().win, felt),
+    onLoss() {
+      byId('defeat-reason').textContent = labels().noJumps;
+      defeatWindow.render({ heading: labels().defeat, closeLabel: labels().close });
+      defeatWindow.open();
+    },
+  });
 }
 
 function transition(from, to, mode, origins) {
   const start = origins?.[0] ?? motion.capture(topCard(from));
   const under = to >= 13 ? motion.capture(topCard(to)) : null;
-  commit();
+  const result = commit();
   lastFocus = topCard(to);
-  if (mode === 'move' && !defeat.open) focusCard(to);
-  motion.play([{ from: start, to: topCard(to), under }], mode);
+  if (mode === 'move' && result !== 'lost') focusCard(to);
+  animateMove([{ from: start, to: topCard(to), under }], mode, result);
 }
 
 function play(from, to, origins) {
@@ -377,6 +391,7 @@ function renderHelpText(element, text) {
 }
 
 function render() {
+  motion.cancel();
   const text = labels();
   root.lang = preferences.language;
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
@@ -491,6 +506,8 @@ GamesChestWelcome.mount({
   getTitle: language => (copy[language] ?? copy.en).welcome,
   getContent: language => copy[language].rules,
 });
+
+if (saved.match?.id !== game.id) showDeal();
 
 // These classic scripts insert their panels before <main>, so start them after mountGamePage.
 const { pwaInstall, pwaUpdate } = byId('game-entry').dataset;

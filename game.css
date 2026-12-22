@@ -66,7 +66,7 @@ body {
   font-size: calc(.37 * var(--gc-slot-size));
   font-variant-emoji: text;
   border: 1px dashed currentColor;
-  box-shadow: none;
+  --gc-slot-empty-shadow: none;
 }
 #bases .gc-solitaire-empty [data-gc-suit] {
   opacity: 1;
@@ -85,25 +85,7 @@ body {
 #columns .gc-solitaire-empty:enabled {
   opacity: 1;
   border: 1px dashed currentColor;
-  box-shadow: none;
-}
-#felt .gc-solitaire-slot.legal, #felt .gc-solitaire-slot.selected, #felt .gc-solitaire-slot:focus-visible {
-  outline: 3px solid #ffc428;
-  outline-offset: -2px;
-  box-shadow: 0 0 0 2px #332706;
-}
-#felt .gc-solitaire-slot.legal { outline-style: dashed; }
-/* Wait for a possible double tap to a foundation without blocking a quick move. */
-#felt[data-gc-stack-tapping]:has(#bases .legal) .gc-solitaire-slot.legal:not(:focus-visible, [data-gc-stack-over]) {
-  outline: none;
-  box-shadow: none;
-}
-#felt .gc-solitaire-slot:focus-visible { box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white; }
-#felt .gc-solitaire-slot.selected { transform: translateY(-2px); }
-#felt .gc-solitaire-slot[data-gc-stack-over] {
-  outline: 3px solid #ffc428;
-  outline-offset: 1px;
-  box-shadow: 0 0 0 5px #332706;
+  --gc-slot-empty-shadow: none;
 }
 .bisley-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3%; padding: 6% 9%; }
 .bisley-preview .gc-solitaire-pile { min-height: 100%; }

@@ -5,24 +5,83 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-[data-gc-stack-card]:is(.selected, .legal):not(:focus-visible) {
-  outline: 2px solid var(--palette-accent);
-  outline-offset: -2px;
+/* Keep the rank and suit on the original card face. The dark keyline
+   separates the highlight from pale faces as well as dark felt. */
+[data-gc-stack-card], [data-gc-stack-pile] {
+  --gc-stack-mark: #ffc428;
+  --gc-stack-edge: #332706;
 }
-[data-gc-stack-tapping] [data-gc-stack-card].legal:is(.empty, .gc-solitaire-empty):not(:focus-visible):not([data-gc-stack-over]) {
+:root:is([data-high-contrast], [data-theme="contrast"], [data-gc-palette="contrast"]) :is([data-gc-stack-card], [data-gc-stack-pile]) {
+  --gc-stack-mark: #ff0;
+  --gc-stack-edge: #000;
+}
+button[data-gc-stack-card].legal {
+  outline: 2px dashed var(--gc-stack-mark);
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px var(--gc-stack-edge);
+}
+/* During a possible double tap, keep destinations clickable without
+   flashing empty slots or all the alternatives to automatic collection. */
+[data-gc-stack-tapping] [data-gc-stack-card].legal:is(.empty, .gc-solitaire-empty):not(:focus-visible, [data-gc-stack-over]),
+[data-gc-stack-tapping]:has([data-gc-pile-kind="foundation"] > .legal) [data-gc-stack-card].legal:not(:focus-visible, [data-gc-stack-over]) {
   outline: none;
+  box-shadow: none;
 }
+/* The vertical layout can fill the cell up to its top edge. A collapsed
+   stock must stay registered with its backing card throughout a drag. */
+[data-gc-stack-pile][data-gc-spread],
+button[data-gc-stack-card]:has(~ .gc-stock-under, > .gc-stack-under) {
+  --gc-stack-lift: 0px;
+}
+/* The intermediate cards of a vertical sequence can be disabled slots. */
 button[data-gc-stack-card].selected,
-[data-gc-stack-pile] > [data-gc-stack-card].selected ~ [data-gc-stack-card] {
-  background-color: color-mix(in srgb, var(--palette-paper) 78%, var(--palette-accent));
+[data-gc-stack-pile] > [data-gc-stack-card].selected ~ :is([data-gc-stack-card], .gc-solitaire-slot) {
+  translate: 0 var(--gc-stack-lift, -2px);
+  outline: 3px solid var(--gc-stack-mark);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px var(--gc-stack-edge), 0 4px 5px #0008;
+}
+button[data-gc-stack-card]:focus-visible:not([data-gc-stack-over]) {
+  box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white;
+}
+button[data-gc-stack-card]:focus-visible:not(.legal, .selected, [data-gc-stack-over]) {
+  outline: 2px solid white;
+  outline-offset: 2px;
 }
 button[data-gc-stack-card][data-gc-stack-over] {
   outline: 3px dashed var(--palette-ink);
   box-shadow: 0 0 0 2px var(--palette-paper);
   outline-offset: -3px;
 }
+/* Only a validated drop gets the solid two-tone ring. */
+button[data-gc-stack-card][data-gc-stack-validated][data-gc-stack-over] {
+  outline: 3px solid var(--gc-stack-mark);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--gc-stack-edge);
+}
+@media (forced-colors: active) {
+  [data-gc-stack-card], [data-gc-stack-pile] {
+    --gc-stack-mark: Highlight !important;
+  }
+  button[data-gc-stack-card]:focus-visible:not([data-gc-stack-over]) {
+    outline: 3px double CanvasText;
+    outline-offset: 1px;
+  }
+}
 /* Keep the slot in place for hit testing and the return animation. */
-[data-gc-stack-lifted] { opacity: 0 !important; }
+[data-gc-stack-lifted]:not(:has(> .gc-stack-under)),
+[data-gc-stack-lifted] > .gc-playing-card:not(.gc-stack-under) { opacity: 0 !important; }
+[data-gc-stack-lifted]:has(> .gc-stack-under) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+[data-gc-stack-lifted] > .gc-stack-under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .gc-stack-preview {
   position: fixed;
   top: 0;

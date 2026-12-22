@@ -224,6 +224,18 @@
   grid-template-rows: auto max(26px, 1.25em);
   gap: 6px;
 }
+/* Occupy the same grid cell, including the two-row stock on short screens. */
+.gc-solitaire-panel__seat > :where(div:has(> .gc-stock-under)) > .playing-card {
+  grid-area: 1 / 1;
+}
+.gc-solitaire-panel__seat .gc-stock-under {
+  display: none;
+  pointer-events: none;
+}
+.gc-solitaire-panel__seat .stock-card.gc-stock-under.single-stock-card { box-shadow: none; }
+.gc-solitaire-panel__seat > div > :is([data-gc-stack-lifted], :has(> .gc-pc-solitaire[data-gc-motion-pending])) ~ .gc-stock-under {
+  display: block;
+}
 /* The preview belongs to its own pile. Never cover another playable card. */
 .gc-solitaire-panel__seat .gc-pile-preview {
   display: flex;
@@ -236,6 +248,14 @@
   --card-width: 17px;
 }
 .gc-solitaire-panel__seat > div:has(.gc-pile-preview) .caption { display: none; }
+/* Keep the counter clear of the full 26px preview row in portrait. */
+.gc-solitaire-panel__seat > div:has(.gc-card-pile__preview) .count {
+  inset-block-end: max(30px, 1.7em);
+}
+.gc-solitaire-panel__seat .gc-pile-preview.gc-card-pile__preview {
+  padding: 0;
+  scrollbar-width: none;
+}
 .gc-pile-preview .playing-card + .playing-card { margin-inline-start: -4px; }
 .gc-pile-preview .playing-card:first-child { margin-inline-start: auto; }
 .gc-pile-preview .playing-card:last-child { margin-inline-end: auto; }
@@ -531,6 +551,13 @@
   [data-gc-player-layout] .gc-solitaire-panel__seat > div > .playing-card { grid-row: 1 / -1; }
   [data-gc-player-layout] .gc-solitaire-panel__seat > div:has(.count) {
     grid-template-rows: 1fr 1fr;
+  }
+  [data-gc-player-layout] .gc-solitaire-panel__seat > div:has(.count):has(.gc-card-pile__preview) {
+    /* With two toolbar lines the first row can be shorter than the strip
+       and count. Align them below the heading and its history control. */
+    align-content: safe center;
+    grid-template-rows: max-content max-content;
+    row-gap: 1px;
   }
   [data-gc-player-layout] .gc-solitaire-panel__seat > div:has(.count) .caption { align-self: end; }
   [data-gc-player-layout] .gc-solitaire-panel__seat .gc-pile-preview {

@@ -1,3 +1,4 @@
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js';
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js';
 import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
@@ -196,17 +197,16 @@ felt.addEventListener('keydown', event => {
   }
 });
 
+const columnView = mountCardPileViewer({
+  id: 'column-view', labels, beforeOpen: () => stack.reset(),
+  restoreFocus: host => focusCard(hosts.indexOf(host)),
+});
+
 function draw() {
   const text = labels();
   const possible = selected == null ? [] : targets(game.piles, selected, game.variant);
   const result = outcome(game.piles, game.variant);
   const count = collected(game.piles);
-  // In portrait, give the longer group more room without moving the bases.
-  const weight = group => Math.max(6, ...group.map(pile => pile.length));
-  const first = weight(game.piles.slice(0, 7));
-  const second = weight(game.piles.slice(7, 13));
-  byId('columns').style.setProperty('--first', first + 'fr');
-  byId('columns').style.setProperty('--second', second + 'fr');
   byId('score').textContent = count + ' / 52';
   byId('variant-label').textContent = text[game.variant];
   byId('meter').value = count;
@@ -216,6 +216,7 @@ function draw() {
     const base = i >= 13;
     const kingSuit = suits[i - 17];
     GamesChestSolitaireLayout.renderPile(hosts[i], {
+      preview: base ? undefined : columnView,
       kind: base ? 'foundation' : 'tableau',
       cards: pile.map(card), label: pileName(i),
       marker: kingSuit ? 'K' + kingSuit : game.variant === 'easy' && !base ? '+' : '',

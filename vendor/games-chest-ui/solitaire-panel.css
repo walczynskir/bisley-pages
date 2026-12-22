@@ -637,3 +637,11 @@
     }
   }
 }
+
+/* Short single-line prompts can give the second line back to the columns. */
+@media (orientation: landscape) and (max-height: 420px) {
+  [data-gc-page-fullscreen] .gc-solitaire-panel[data-gc-compact-prompt] > .gc-game-prompt {
+    min-block-size: 0;
+    margin-block: 3px 0;
+  }
+}

@@ -1,0 +1,128 @@
+.gc-card-pile {
+  container: pile / size;
+  position: absolute;
+  inset: 6%;
+  display: grid;
+  place-items: center;
+  border: none;
+  padding: 0;
+  border-radius: 9%;
+  touch-action: none;
+  background: transparent;
+  /* The button reserves room for the entire spread. Only the cards are targets. */
+  pointer-events: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gc-card-pile:enabled > * > * { pointer-events: auto; }
+.gc-card-pile:focus-visible { outline: none; }
+.gc-card-pile:focus-visible > :not([hidden]) {
+  outline: 2px solid var(--gc-theme-panel-ink);
+  outline-offset: 3px;
+}
+.gc-card-pile__stack { width: min(45cqw, 88px); position: relative; aspect-ratio: 100/148; }
+.gc-card-pile__stack > * {
+  position: absolute;
+  left: var(--depth);
+  bottom: var(--depth);
+}
+.gc-card-pile__stack > :not(:last-child) {
+  border-radius: var(--gc-card-radius);
+  width: 100%;
+  height: 100%;
+  background: #f9f6ec;
+  box-shadow: inset 0 0 0 1px #40362045;
+}
+.gc-card-pile__spread:not([hidden]) {
+  /* Size for the longest row, then distribute the visible edges evenly.
+     Re-evaluate against the felt on rotation without rebuilding the pile. */
+  --gap: min(2.5cqh, 10px);
+  --paper: min(88px, 38cqw, 96cqw / (1 + var(--steps) * .44),
+    (96cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) / 1.48);
+  --step: min(var(--paper) * clamp(.58, var(--rows) * .18, .72), (96cqw - var(--paper)) / max(1, var(--steps)));
+  --gc-index-size: min(var(--step) * .84, var(--paper) * .58, 28px);
+  display: grid;
+  place-items: center;
+  direction: ltr;
+  width: calc(var(--paper) + var(--steps) * var(--step));
+  row-gap: var(--gap);
+}
+.gc-card-pile__spread .gc-pc-hand {
+  grid-column: 1;
+  width: var(--paper);
+  left: calc(var(--offset) * var(--step));
+}
+.gc-card-pile__spread .gc-pc-hand:not([data-row-end]) > svg { display: none; }
+.gc-card-pile__spread .gc-pc-hand:not([data-row-end]) .gc-pc-index {
+  left: calc((var(--step) - var(--gc-index-size)) / 2);
+}
+.gc-card-pile__spread [data-row-end] { container: pile-end / inline-size; }
+.gc-card-pile__spread [data-row-end] .gc-pc-index {
+  grid-template-columns: 1em 1em;
+  align-items: center;
+  gap: .09em;
+  left: 8%;
+  width: 1em;
+  font-size: min(35cqw, 28px);
+}
+.gc-card-pile__spread .gc-pc-hand > svg { width: 74%; left: 13%; top: 61%; }
+.gc-card-pile__spread .gc-pc-hand > svg:has(image) { width: 62%; left: 19%; }
+.gc-card-pile > .gc-card-pile__spread > :last-child { outline: 2px solid #ecbb51; outline-offset: -2px; }
+
+/* Tiny end cards need the same readable rank and suit as their neighbours. */
+@container pile-end (width < 30px) {
+  .gc-card-pile__spread [data-row-end] > svg { display: none; }
+  .gc-card-pile__spread [data-row-end] .gc-pc-index {
+    grid-template-columns: 1em;
+    font-size: 58cqw;
+    left: 21%;
+    top: 9%;
+    gap: 0;
+  }
+}
+
+/* A narrow seat has room for one strip. Keep the indices legible and let
+   overflow scroll within that seat. No highlight on an unplayable card. */
+.gc-card-pile__preview {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  direction: ltr;
+}
+.gc-card-pile__preview > .gc-card-pile__spread {
+  touch-action: pan-y pinch-zoom;
+  --paper: 22px;
+  --step: 16px;
+  --gc-index-size: 12px;
+  margin-inline: auto;
+  flex: none;
+}
+.gc-card-pile__preview .gc-pc-hand {
+  height: 26px;
+  box-shadow: inset 0 0 0 1px #23201a44;
+}
+.gc-card-pile__preview .gc-pc-hand > svg { display: none; }
+.gc-card-pile__preview [data-row-end] .gc-pc-index {
+  left: calc((var(--paper) - var(--gc-index-size)) / 2);
+  font-size: var(--gc-index-size);
+  grid-template-columns: 1em;
+  gap: 0;
+  top: 4%;
+}
+
+.gc-card-pile__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(80px, 100%), 1fr));
+  justify-items: center;
+  gap: 8px;
+}
+.gc-card-pile__grid .gc-playing-card {
+  width: min(100%, 96px);
+  aspect-ratio: 1 / 1.48;
+}

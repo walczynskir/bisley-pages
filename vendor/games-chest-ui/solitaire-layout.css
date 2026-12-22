@@ -5,9 +5,26 @@
   min-height: 0;
   container-type: size;
 }
+/* Resolve the card width in the board container before entering each
+   individual pile. The grid supplies the width and vertical space per row. */
+@property --gc-grid-card {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 40px;
+}
+[data-gc-uniform-piles] {
+  --gc-grid-space: clamp(var(--gc-grid-row) * .18, 3.25px * var(--gc-grid-edges), var(--gc-grid-row) / 3);
+  --gc-grid-card: min(var(--gc-grid-cell), (var(--gc-grid-row) - var(--gc-grid-space)) / 2.96);
+  --gc-table-card-size: var(--gc-grid-card);
+  --gc-grid-card-height: calc(1.48 * var(--gc-grid-card));
+}
 .gc-solitaire-slot {
-  /* Reserve a strip even when a single card would fill the entire cell. */
-  --gc-slot-size: min(var(--gc-slot-width, 100cqw), 100cqw, 100cqh / (1.48 + .23 * var(--gc-units)));
+  /* Equal cells can reserve a common number of edges. For differently
+     sized cells the board can supply a single resolved length instead.
+     Only the stride follows the actual number of cards in either mode. */
+  --gc-column-limit: calc((100cqh - min(57cqh, 5px * var(--gc-column-edges))) / 1.48);
+  --gc-slot-size: var(--gc-table-card-size, min(var(--gc-slot-width, 100cqw), 100cqw,
+    var(--gc-column-limit, 100cqh / (1.48 + .23 * var(--gc-units)))));
   --gc-slot-stride: min(1.48 * var(--gc-slot-size), var(--gc-slot-step, .61 * var(--gc-slot-size)),
     max(0px, (100cqh - 1.48 * var(--gc-slot-size)) / max(.45, var(--gc-units))));
   --gc-card-exposed: var(--gc-slot-stride);
@@ -88,3 +105,4 @@
 :is(.gc-solitaire-slot, .gc-card-flight) [data-gc-edge="top"] svg { width: min(38cqw, 34cqw * var(--gc-pc-scale), 88cqh, 25px * var(--gc-pc-scale)); }
 :is(.gc-solitaire-slot, .gc-card-flight) [data-gc-edge="center"] b { font-size: min(57cqw * var(--gc-pc-scale), 43cqh, 30px * var(--gc-pc-scale)); }
 :is(.gc-solitaire-slot, .gc-card-flight) [data-gc-edge="center"] .gc-pc-mark svg { width: min(57cqw * var(--gc-pc-scale), 43cqh, 32px * var(--gc-pc-scale)); }
+.gc-solitaire-pile .gc-solitaire-slot[aria-haspopup="dialog"] { cursor: zoom-in; }

@@ -6,7 +6,7 @@ globalThis.GamesChestSolitaireLayout = (() => {
   function renderPile(host, {
     kind = 'tableau', direction = kind === 'tableau' ? 'down' : 'stack',
     cards = [], count = cards.length, limit = direction === 'stack' ? 1 : Infinity,
-    label, backLabel, marker = '', showCount = false, redeal = false, bind
+    label, backLabel, marker = '', showCount = false, redeal = false, bind, preview, previewFrom = 0
   }) {
     if (!label) throw new TypeError('Missing pile label');
     if (!Object.hasOwn(edges, direction)) throw new TypeError('Unknown pile direction');
@@ -19,6 +19,7 @@ globalThis.GamesChestSolitaireLayout = (() => {
     const weight = card => card === null ? .45 : 1;
     const units = visible.slice(0, -1).reduce((sum, card) => sum + weight(card), 0);
     const buttons = [];
+    let hasPreview = false;
     let offset = 0;
     for (const [i, card] of visible.entries()) {
       const top = i === visible.length - 1;
@@ -44,7 +45,13 @@ globalThis.GamesChestSolitaireLayout = (() => {
         slot.type = 'button';
         const text = slot.firstElementChild.getAttribute('aria-label');
         slot.setAttribute('aria-label', [label, text, top && showCount ? String(count) : ''].filter(Boolean).join(' · '));
-        bind(slot, { card, index, top, empty, count });
+        // The playable top and any sequence handles stay with the game.
+        if (preview && !top && card && index >= previewFrom) {
+          preview.bind(slot, { host, cards: visible, label, backLabel, first: !hasPreview });
+          hasPreview = true;
+        } else {
+          bind(slot, { card, index, top, empty, count });
+        }
       }
       buttons.push(slot);
     }

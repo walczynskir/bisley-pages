@@ -136,3 +136,53 @@
 .gc-pc-mark svg { width: min(89cqw, 43cqh * var(--gc-pc-scale), 32px * var(--gc-pc-scale)); }
 .gc-pc-solitaire[data-gc-edge="top"] b { font-size: min(42cqw, 90cqh, 26px * var(--gc-pc-scale)); }
 .gc-pc-solitaire[data-gc-edge="top"] svg { width: min(41cqw, 90cqh, 26px * var(--gc-pc-scale)); }
+
+/* Collapsed solitaire piles. Paint outside the face without changing the
+   card rectangle used for interaction, motion and previews. */
+[data-gc-pile-depth] {
+  --gc-pile-layer: 1px 1px #fffdf6, 1px 2px #383933;
+}
+[data-gc-pile-depth="1"] { --gc-pile-shadow: var(--gc-pile-layer); }
+[data-gc-pile-depth="2"] {
+  --gc-pile-shadow: var(--gc-pile-layer), 2px 3px #fffdf6, 2px 4px #383933;
+}
+[data-gc-pile-depth]:not([data-gc-pile-depth="0"], .stock-pile),
+.stock-pile.revealed-on-stock::before {
+  box-shadow: var(--gc-pile-shadow, none);
+}
+.gc-stack-under[data-gc-pile-depth].gc-pc-back {
+  box-shadow: inset 0 0 0 1px #0003, inset 0 0 0 3px #fffdf6, var(--gc-pile-shadow, 0 0 transparent);
+}
+.gc-pile-count, .gc-solitaire-slot[data-gc-count]::after {
+  box-sizing: border-box;
+  min-inline-size: 1.5em;
+  padding: .12em .26em;
+  font: 750 .78em/1.15 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--palette-paper, #fffdf6);
+  color: var(--palette-ink, #15251c);
+  border-radius: .32em;
+  box-shadow: 0 0 0 1px #0005, 0 1px 3px #0004;
+  pointer-events: none;
+}
+.gc-solitaire-slot.gc-solitaire-empty,
+:is(button, span).playing-card:is(.empty, .stock-card:not(.has-stock)) {
+  color: var(--gc-slot-ink, var(--gc-theme-panel-ink, white));
+  border: 1px dashed color-mix(in srgb, currentColor 74%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-radius: var(--gc-card-radius);
+}
+/* Keep resting shadows below selection, hints and keyboard focus. */
+:where(.gc-solitaire-empty, .playing-card.empty) {
+  box-shadow: var(--gc-slot-empty-shadow, none);
+}
+:root:is([data-high-contrast], [data-theme="contrast"], [data-gc-palette="contrast"]) {
+  :is(.gc-solitaire-empty, .playing-card.empty, .stock-card:not(.has-stock)) {
+    background: transparent;
+    border-color: currentColor;
+  }
+  .gc-pile-count, .gc-solitaire-slot[data-gc-count]::after {
+    box-shadow: 0 0 0 1px currentColor;
+  }
+}

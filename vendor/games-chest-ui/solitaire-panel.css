@@ -232,7 +232,6 @@
   display: none;
   pointer-events: none;
 }
-.gc-solitaire-panel__seat .stock-card.gc-stock-under.single-stock-card { box-shadow: none; }
 .gc-solitaire-panel__seat > div > :is([data-gc-stack-lifted], :has(> .gc-pc-solitaire[data-gc-motion-pending])) ~ .gc-stock-under {
   display: block;
 }
@@ -259,7 +258,7 @@
 .gc-pile-preview .playing-card + .playing-card { margin-inline-start: -4px; }
 .gc-pile-preview .playing-card:first-child { margin-inline-start: auto; }
 .gc-pile-preview .playing-card:last-child { margin-inline-end: auto; }
-.gc-solitaire-panel__seat :is(.gc-player-name, div > .caption), .gc-solitaire-panel .supply-count {
+.gc-solitaire-panel__seat :is(.gc-player-name, div > .caption) {
   background: var(--gc-theme-panel);
   color: var(--gc-theme-panel-ink);
   padding: 2px 6px;
@@ -274,7 +273,7 @@
   font-size: .75em;
   margin-inline-end: .45em;
 }
-.gc-solitaire-panel__seat div > .caption, .gc-solitaire-panel .supply-count {
+.gc-solitaire-panel__seat div > .caption {
   font-size: .78em;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -290,17 +289,7 @@
   position: absolute;
   inset-inline-start: calc(50% + var(--card-width) / 2 - 4px);
   inset-block-end: max(25px, 1.7em);
-  min-inline-size: 1.5em;
-  padding: 2px 3px;
-  pointer-events: none;
   font-size: .73em;
-  font-weight: 700;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  background: var(--palette-paper);
-  color: var(--palette-ink);
-  border-radius: var(--palette-control-radius);
-  box-shadow: 0 1px 3px #0005;
 }
 .gc-solitaire-panel__deck {
   --gc-draw-width: min(15cqw, 10cqh, var(--gc-solitaire-card-max, 64px));

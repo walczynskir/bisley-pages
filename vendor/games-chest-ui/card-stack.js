@@ -131,6 +131,7 @@ globalThis.GamesChestCardStack = (() => {
       const below = g.entry.stockBelow;
       if (below?.count > 0) {
         const face = GamesChestPlayingCard.face(below.card ?? {}, below.card ? 'solitaire' : 'back');
+        GamesChestPlayingCard.setPileSize(face, below.count);
         face.classList.add('gc-stack-under');
         face.setAttribute('aria-hidden', 'true');
         face.inert = true;

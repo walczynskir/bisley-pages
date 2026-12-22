@@ -92,5 +92,11 @@ globalThis.GamesChestPlayingCard = (() => {
     }
     return node;
   }
-  return { face };
+  // Only collapsed piles need a paper edge. A fan already shows its layers.
+  function setPileSize(element, size) {
+    element.dataset.gcPileDepth = size >= 5 ? '2' : size > 1 ? '1' : '0';
+    return element;
+  }
+
+  return { face, setPileSize };
 })();

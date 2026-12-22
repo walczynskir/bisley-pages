@@ -38,6 +38,7 @@ globalThis.GamesChestSolitaireLayout = (() => {
           { edge: top ? 'center' : edges[direction] });
         slot.append(face);
       }
+      if (direction === 'stack') GamesChestPlayingCard.setPileSize(slot, count);
       if (top && showCount) slot.dataset.gcCount = count;
       if (bind) {
         slot.type = 'button';

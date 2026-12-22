@@ -145,10 +145,15 @@ globalThis.GamesChestCardStack = (() => {
       return true;
     }
 
+    // Only a marked pile shares one destination. Adjacent foundations and
+    // player piles followed by a caption are independent controls.
+    function destination(node) {
+      const pile = node?.closest('[data-gc-stack-pile]');
+      return control(pile ? pile.lastElementChild : node);
+    }
+
     function targetAt(x, y) {
-      const hit = doc.elementFromPoint(x, y);
-      const pile = hit?.closest('[data-gc-stack-pile]');
-      return control(pile ? pile.lastElementChild : hit);
+      return destination(doc.elementFromPoint(x, y));
     }
 
     // Ease away from the grip with distance, never moving on a stationary finger.
@@ -167,8 +172,8 @@ globalThis.GamesChestCardStack = (() => {
       let best = null;
       // Ignore incidental contact at a corner or a narrow sliver of an edge.
       let area = g.width * g.height / 4;
-      for (const button of root.querySelectorAll('[data-gc-stack-card]:last-child')) {
-        if (!control(button) || g.cards.includes(button)) continue;
+      for (const button of root.querySelectorAll('[data-gc-stack-card]')) {
+        if (destination(button) !== button || g.cards.includes(button)) continue;
         const r = button.getBoundingClientRect();
         const w = Math.min(left + g.width, r.right) - Math.max(left, r.left);
         const h = Math.min(top + g.height, r.bottom) - Math.max(top, r.top);

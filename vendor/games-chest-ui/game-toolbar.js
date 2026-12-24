@@ -21,7 +21,15 @@
     const shade = doc.createElement('div');
     shade.className = 'gc-toolbar-shade';
     shade.hidden = true;
-    toolbar.before(shade);
+    // A toolbar inside the board would become inert with the game. Keep
+    // its original insertion point for the normal and pinned layouts.
+    const main = toolbar.closest('.gc-game-page__main');
+    const nested = main && toolbar.parentElement !== main;
+    const slot = nested ? doc.createComment('toolbar') : null;
+    if (nested) {
+      toolbar.before(slot);
+      main.prepend(shade);
+    } else toolbar.before(shade);
 
     function iconButton(name, path) {
       const button = doc.createElement('button');
@@ -68,7 +76,12 @@
       floating = next;
       display(false);
       page.toggleAttribute('data-gc-toolbar-floating', floating);
+      if (nested) {
+        if (floating) shade.after(toolbar);
+        else slot.after(toolbar);
+      }
       menu.hidden = close.hidden = !floating;
+      toolbar.dispatchEvent(new view.CustomEvent('gc-toolbar-layout', { detail: { floating } }));
       toolbar.inert = floating;
       // The dismiss button changes capacity even when the outer width stays put.
       layouts.get(toolbar)?.();

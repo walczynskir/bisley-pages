@@ -242,3 +242,7 @@ body.gc-game-page[data-gc-page-fullscreen][data-gc-page-scroll="main"] { overflo
   padding-inline-start: 50px;
   box-sizing: border-box;
 }
+
+.gc-game-page[data-gc-page-fullscreen][data-gc-toolbar-floating] [data-gc-page-rail]:has(> [data-gc-page-part="board"]) {
+  grid-template-rows: minmax(0, 1fr);
+}

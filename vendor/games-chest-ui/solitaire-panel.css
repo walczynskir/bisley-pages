@@ -85,6 +85,41 @@
   padding: 4px 12px;
   margin-block-end: 8px;
 }
+/* An empty sibling holds the menu independently of the progress text.
+   Existing games that anchor inside the counter keep their inline layout. */
+.gc-solitaire-panel > [data-gc-toolbar-anchor]:where(:empty, :has(> .gc-toolbar-toggle:only-child)) {
+  display: none;
+}
+[data-gc-toolbar-floating] .gc-solitaire-panel:has(> [data-gc-toolbar-anchor] > .gc-toolbar-toggle:only-child) {
+  & > [data-gc-toolbar-anchor] {
+    display: block;
+    grid-area: 1 / 1;
+    place-self: start;
+  }
+  & > .gc-solitaire-panel__progress {
+    /* Keep the counter centered until its start would overlap the 44px target. */
+    grid-column: 1 / -1;
+    inline-size: min(430px, 100% - 50px);
+    min-block-size: 44px;
+    margin-inline-start: clamp(0px, 530px - 100%, 50px);
+  }
+  /* Two-player games use the opponent heading instead of a progress row. */
+  &[data-gc-player-layout] .gc-solitaire-panel__seat:first-child h2 {
+    margin-inline-start: 46px;
+    min-block-size: 44px;
+    :where(body[data-gc-page-orientation="landscape"]) & {
+      margin-inline-start: 42px; /* Seat already has 4px of padding. */
+      gap: 0;
+    }
+    & .gc-player-name {
+      padding-inline: 2px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+  }
+  &[data-gc-player-layout] { --menu-extra: max(0px, 44px - 1.2em); }
+}
 .gc-solitaire-panel__progress progress {
   flex: 1;
   min-inline-size: 0;
@@ -446,7 +481,7 @@
 [data-gc-player-layout] .gc-solitaire-panel__play > :is(.gc-solitaire-panel__seat, .gc-solitaire-panel__felt) {
   /* Six card heights, both captions and titles, plus the prompt and buttons. */
   --gc-solitaire-width: min(var(--gc-solitaire-card-max, 76px), (100cqw - 2 * var(--felt-inset) - 2px) * .145,
-    (100cqh - var(--felt-trim) - 2 * (1.2em + 40px) - 2 * var(--space) - var(--slot) - var(--action-slot)) / 8.4);
+    (100cqh - var(--felt-trim) - 2 * (1.2em + 40px) - var(--menu-extra, 0px) - 2 * var(--space) - var(--slot) - var(--action-slot)) / 8.4);
 }
 [data-gc-player-layout] .gc-solitaire-panel__play > .gc-solitaire-panel__felt {
   grid-area: 2 / 1;
@@ -618,7 +653,8 @@
 :root:is([data-gc-landscape-controls="left"]:dir(ltr), [data-gc-landscape-controls="right"]:dir(rtl)) :where(body[data-gc-page-orientation="landscape"])
   .gc-solitaire-panel[data-gc-player-layout]:has(> .gc-solitaire-panel__actions) {
   grid-template-columns: var(--player-width) minmax(0, 1fr) var(--rail-width);
-  & .gc-solitaire-panel__seat:first-child { grid-column: 3; }
+  & .gc-solitaire-panel__seat:first-child,
+  & > [data-gc-toolbar-anchor]:has(> .gc-toolbar-toggle:only-child) { grid-column: 3; }
   & .gc-solitaire-panel__seat:last-child,
   & > .gc-solitaire-panel__actions,
   & > .gc-solitaire-panel__aux { grid-column: 1; }

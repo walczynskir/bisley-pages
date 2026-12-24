@@ -1,9 +1,9 @@
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.18.2-da1e846263db';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.18.2-da1e846263db';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.18.2-da1e846263db';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.2-da1e846263db';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.18.2-da1e846263db';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.2-da1e846263db';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.18.3-1d8489ef9f27';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.18.3-1d8489ef9f27';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.18.3-1d8489ef9f27';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.3-1d8489ef9f27';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.18.3-1d8489ef9f27';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.3-1d8489ef9f27';
 import { copy, languages } from './strings.js';
 import { suits, suit, rank, deal, move, accepts, targets, collected, outcome, variants } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.5.3';

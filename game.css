@@ -89,6 +89,14 @@ body {
   #columns > div { grid-column: span 2; margin-inline: 2px; }
   #columns > :nth-child(8) { grid-column: 2 / span 2; }
 }
+@media (orientation: portrait) and (max-width: 700px) and (max-height: 640px) {
+  .gc-game-page[data-gc-page-fullscreen] #felt {
+    grid-template-rows: 28% minmax(0, 1fr);
+  }
+  .gc-game-page[data-gc-page-fullscreen] #columns {
+    padding-block-start: 7px;
+  }
+}
 /* The common panel places the foundation block on the chosen physical side. */
 @media (orientation: landscape) and (max-height: 560px) {
   body:not([data-gc-page-orientation="portrait"]) {

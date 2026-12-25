@@ -1,9 +1,9 @@
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.18.3-1d8489ef9f27';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.18.3-1d8489ef9f27';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.18.3-1d8489ef9f27';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.3-1d8489ef9f27';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.18.3-1d8489ef9f27';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.3-1d8489ef9f27';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.20.0-b076ac91f34f';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.20.0-b076ac91f34f';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.20.0-b076ac91f34f';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.20.0-b076ac91f34f';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.20.0-b076ac91f34f';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.20.0-b076ac91f34f';
 import { copy, languages } from './strings.js';
 import { suits, suit, rank, deal, move, accepts, targets, collected, outcome, variants } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.5.3';
@@ -85,6 +85,7 @@ const refreshHeader = mountGameHeader(byId('game-header'), {
 const renderProgress = GamesChestProgressOverview.mount({
   trigger: byId('my-progress'),
   dialog: byId('progress'),
+  metricsList: byId('progress-metrics'),
   beforeOpen: renderVariantStats,
 });
 function renderVariantStats() {
@@ -432,6 +433,14 @@ function render() {
   const next = themes().find(entry => !entry.available);
   renderProgress({
     language: preferences.language, primary: { kind: 'completed', count: stats.completed },
+    solitaire: () => ({
+      outcomes: Object.values(progress.results).map(entry => {
+        const result = typeof entry === 'string' ? entry : entry.result;
+        return result === 'won' ? 'win' : 'loss';
+      }),
+      lossLabel: text.losses,
+      extraMetrics: [[text.attempts, stats.completed]],
+    }),
     rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.21.1",
-  "revision": "decb4cdf98962d31ad7ddd223b32085d1965c6a7",
+  "version": "1.21.2",
+  "revision": "03e1919a93a5bb512358d1f5bedf20d8d02e40b4",
   "game": "bisley",
   "profile": "starter",
   "modules": [
@@ -64,8 +64,8 @@
     "court/queen-spades.svg": "7bc1e263c626c750b0bc76d6c42c5ef35d554cd7953fa1fdd98d46f08c6da403",
     "pwa-manifest.js": "41dfee956e112cb4f4f285d8880963374b43308b876bf5e5b2eef0a1f9a980d0",
     "game-install.js": "f69cf236d239d4bb676529f36f11a8ceaccd6bdfed5cf19ca879cf9887f77548",
-    "game-update.js": "7fa64f9d979167b70ddd3662d4f3bed22f47b45cb5e604681c949001103b2149",
-    "game-update.css": "c11b3ef2c12b249af914e43296ad7edf2549643a1d2c67e3a3ae7e7ec03c1c85",
+    "game-update.js": "8ab96a81c13bfd63355d55a0cfc8aabbb549dda6d4547b2aedfb49015d5f6dde",
+    "game-update.css": "16b880ab3c3e65e0150124f6c95d8ab7b6e8a391bd4490f92d324a652e25346c",
     "games-chest-menu.css": "c60725b511bb67b9a567c70bd9ea92e8c21f98fe2b88d0a69cba7cae5b8aa04d",
     "games-chest-menu.js": "9a5d4f30670f4779de51c02cc1c2ff03f711faaefc16c4d9383507f815e888d1",
     "games-chest/domino-icon.png": "04aa8c28a160514af1e0d656fd497391aa97815ed2820355f1e1e6b636e88e2a",

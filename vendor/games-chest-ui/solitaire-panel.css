@@ -736,17 +736,74 @@
   inline-size: min(550px, 100% - 50px);
   margin-inline-start: clamp(0px, 650px - 100%, 50px);
 }
-/* Keep the starting rank or current variant readable beside the timer. */
-@media (max-width: 430px) {
-  .gc-solitaire-panel > .gc-solitaire-panel__progress:has(.gc-game-clock) {
-    display: grid;
-    grid-template: auto auto / minmax(0, 1fr) max-content max-content;
-    row-gap: 0;
-    & > :first-child { grid-area: 1 / 1 / 2 / 3; align-self: end; overflow-wrap: anywhere; }
-    & > progress { grid-area: 2 / 1; inline-size: 100%; }
-    & > bdi { grid-area: 2 / 2; }
-    & > .gc-game-clock { grid-area: 1 / 3 / -1; }
+/* Keep the native label for the accessible name. The rank or variant is
+   separate information and stays in the row when the label becomes an icon. */
+.gc-solitaire-panel > .gc-solitaire-panel__progress:has(> .gc-game-clock) {
+  container: gc-foundations / inline-size;
+  white-space: nowrap;
+  & > progress {
+    flex: 1 1 36px;
+    min-inline-size: 24px;
+    appearance: none;
+    block-size: 5px;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 32%, transparent);
+    color: inherit;
   }
+  & > progress::-webkit-progress-bar { background: transparent; }
+  & > progress::-webkit-progress-value { background: currentColor; }
+  & > progress::-moz-progress-bar { background: currentColor; }
+  & > [data-gc-variant] {
+    order: -1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 700px), (max-height: 500px) and (max-width: 1000px) {
+  .gc-solitaire-panel > .gc-solitaire-panel__progress:has(> .gc-game-clock):has(> label) {
+    & > label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    &::before {
+      content: "";
+      flex: 0 0 21px;
+      block-size: 22px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 18H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1'/%3E%3Crect x='7' y='6' width='14' height='16' rx='2'/%3E%3Cpath fill='black' stroke='none' d='m14 9 3.5 5-3.5 5-3.5-5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    & > bdi { word-spacing: -.2em; }
+    @media (max-width: 360px) {
+      gap: 4px;
+      padding-inline-start: 5px;
+      [data-gc-toolbar-floating] & {
+        gap: 3px;
+        padding-inline-start: 4px;
+        &::before { flex-basis: 18px; }
+      }
+    }
+  }
+}
+@container gc-foundations (width < 22em) {
+  .gc-solitaire-panel__progress > .gc-game-clock { padding-inline-start: 4px; gap: 0; }
+}
+/* A floating menu can take 50px out of an already narrow portrait row. */
+@container gc-foundations (width < 17em) {
+  .gc-solitaire-panel__progress > [data-gc-variant] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+  .gc-solitaire-panel__progress > bdi,
+  .gc-solitaire-panel__progress > .gc-game-clock time { font-size: min(1em, 5.5cqi); }
+  .gc-solitaire-panel > .gc-solitaire-panel__progress:has(> .gc-game-clock) > progress { min-inline-size: 16px; }
+  .gc-solitaire-panel__progress > .gc-game-clock { padding-inline-start: 0; }
 }
 .gc-solitaire-panel[data-gc-player-layout]:has(> .gc-game-clock) {
   --menu-extra: max(0px, 44px - 1.2em);

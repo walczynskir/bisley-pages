@@ -681,3 +681,100 @@
     margin-block: 3px 0;
   }
 }
+
+/* The first move enables pause without shifting the piles. Keep the localized
+   label available to assistive technology even on the shortest screens. */
+.gc-solitaire-panel .gc-game-clock {
+  container-type: normal;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  color: var(--gc-theme-panel-ink);
+  background: var(--gc-theme-panel);
+  border-radius: var(--palette-control-radius);
+  font: 700 .9em/1.1 var(--palette-ui-font-family, system-ui, sans-serif);
+  padding-inline-start: 7px;
+  position: relative;
+}
+.gc-solitaire-panel .gc-game-clock > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.gc-solitaire-panel .gc-game-clock > time { direction: ltr; }
+.gc-solitaire-panel .gc-game-clock > time[data-partial]::before { content: '≈'; }
+.gc-solitaire-panel .gc-game-clock > button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: inherit;
+}
+.gc-solitaire-panel .gc-game-clock > button:disabled { display: none; }
+.gc-solitaire-panel .gc-game-clock:has(button:disabled) {
+  min-block-size: 44px;
+  padding-inline-end: 10px;
+}
+.gc-solitaire-panel > .gc-solitaire-panel__progress:has(.gc-game-clock) {
+  padding-block: 0;
+  padding-inline: 8px 0;
+  gap: 6px;
+  min-block-size: 44px;
+  inline-size: min(100%, 550px);
+  margin-block-end: 4px;
+  & > .gc-game-clock {
+    margin-inline-start: auto;
+    border-radius: 0;
+    font-size: 1em;
+    background: transparent;
+  }
+}
+[data-gc-toolbar-floating] .gc-solitaire-panel:has(> [data-gc-toolbar-anchor] > .gc-toolbar-toggle)
+  > .gc-solitaire-panel__progress:has(.gc-game-clock) {
+  inline-size: min(550px, 100% - 50px);
+  margin-inline-start: clamp(0px, 650px - 100%, 50px);
+}
+/* Keep the starting rank or current variant readable beside the timer. */
+@media (max-width: 430px) {
+  .gc-solitaire-panel > .gc-solitaire-panel__progress:has(.gc-game-clock) {
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr) max-content max-content;
+    row-gap: 0;
+    & > :first-child { grid-area: 1 / 1 / 2 / 3; align-self: end; overflow-wrap: anywhere; }
+    & > progress { grid-area: 2 / 1; inline-size: 100%; }
+    & > bdi { grid-area: 2 / 2; }
+    & > .gc-game-clock { grid-area: 1 / 3 / -1; }
+  }
+}
+.gc-solitaire-panel[data-gc-player-layout]:has(> .gc-game-clock) {
+  --menu-extra: max(0px, 44px - 1.2em);
+  & > .gc-game-clock {
+    grid-area: 1 / 1;
+    place-self: start end;
+    z-index: 1;
+  }
+  & .gc-solitaire-panel__seat:first-child h2 {
+    margin-inline-end: 104px;
+    min-block-size: 44px;
+  }
+  & > .gc-solitaire-panel__play[data-gc-clock-paused]::after {
+    grid-area: 2 / 1;
+    position: relative;
+    margin-block: var(--space);
+  }
+  &:has([data-gc-clock-paused]) > :is(.gc-solitaire-panel__actions, .gc-game-prompt, .gc-solitaire-panel__aux) {
+    visibility: hidden;
+  }
+}
+body[data-gc-page-orientation="landscape"] .gc-solitaire-panel[data-gc-player-layout]:has(> .gc-game-clock) {
+  & > .gc-game-clock { grid-area: 1 / 1 / -1; place-self: end center; }
+  & .gc-solitaire-panel__seat:first-child { padding-block-end: 48px; }
+  & .gc-solitaire-panel__seat:first-child h2 { margin-inline-end: 0; min-block-size: 0; }
+  & > .gc-solitaire-panel__play[data-gc-clock-paused]::after { grid-area: 1 / 2; }
+}
+:root:is([data-gc-landscape-controls="left"]:dir(ltr), [data-gc-landscape-controls="right"]:dir(rtl))
+  body[data-gc-page-orientation="landscape"] .gc-solitaire-panel[data-gc-player-layout] > .gc-game-clock {
+  grid-column: 3;
+}

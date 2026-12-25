@@ -1,5 +1,5 @@
-const release = "1.7.0";
-const revision = "b8713318e5744f815587c3480f843a642c00213abe9de396e41c2c01c8f5c04a";
+const release = "1.8.0";
+const revision = "e485d0be2ccae6e7680e7640472b7ba76bc284d6ed341d354579e939ff21b2bc";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -56,6 +56,8 @@ const files = [
   "vendor/games-chest-ui/dialog-buttons.css",
   "vendor/games-chest-ui/dialog-window.css",
   "vendor/games-chest-ui/dialog-window.js",
+  "vendor/games-chest-ui/game-clock.css",
+  "vendor/games-chest-ui/game-clock.js",
   "vendor/games-chest-ui/game-header.css",
   "vendor/games-chest-ui/game-header.js",
   "vendor/games-chest-ui/game-install.js",

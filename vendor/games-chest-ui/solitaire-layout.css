@@ -71,13 +71,6 @@
   font-size: calc(.37 * var(--gc-slot-size));
   font-variant-emoji: text;
 }
-.gc-solitaire-empty [data-gc-suit] {
-  background: var(--palette-paper);
-  border-radius: .18em;
-  padding: .12em .16em;
-  line-height: 1.15;
-  white-space: nowrap;
-}
 .gc-solitaire-slot[data-gc-count]::after {
   content: attr(data-gc-count);
   position: absolute;

@@ -25,7 +25,17 @@ globalThis.GamesChestCardMotion = (() => {
       const style = node.ownerDocument.defaultView.getComputedStyle(node);
       const copy = node.ownerDocument.createElement('span');
       copy.className = 'gc-card-motion-slot';
-      copy.textContent = node.textContent;
+      const marker = node.querySelector(':scope > .gc-pile-marker');
+      if (marker) {
+        const symbol = marker.cloneNode(true);
+        const ink = marker.ownerDocument.defaultView.getComputedStyle(marker);
+        symbol.style.fontSize = ink.fontSize;
+        symbol.style.lineHeight = ink.lineHeight;
+        symbol.style.opacity = ink.opacity;
+        copy.append(symbol);
+      } else {
+        copy.textContent = node.textContent;
+      }
       for (const prop of ['backgroundColor', 'border', 'borderRadius', 'boxShadow', 'color', 'font', 'opacity']) {
         copy.style[prop] = style[prop];
       }

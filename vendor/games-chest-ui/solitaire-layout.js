@@ -30,10 +30,7 @@ globalThis.GamesChestSolitaireLayout = (() => {
       offset += weight(card);
       if (empty) {
         slot.classList.add('gc-solitaire-empty');
-        const symbol = document.createElement('span');
-        symbol.textContent = redeal ? '↻' : marker;
-        symbol.setAttribute('aria-hidden', 'true');
-        slot.append(symbol);
+        slot.append(GamesChestPlayingCard.pileMarker(redeal ? '↻' : marker));
       } else {
         const face = GamesChestPlayingCard.face(card ?? { label: backLabel }, card ? 'solitaire' : 'back',
           { edge: top ? 'center' : edges[direction] });

@@ -94,7 +94,8 @@
   padding-block: .04em;
   font-size: clamp(11px, var(--gc-slot-size) * .21, var(--palette-ui-control-size, 14px));
 }
-.gc-solitaire-slot[data-gc-count] .gc-pc-mark { bottom: max(14%, 16px); }
+.gc-solitaire-slot[data-gc-count] .gc-pc-mark,
+.gc-card-flight[data-gc-motion-counted] > .gc-pc-solitaire .gc-pc-mark { bottom: max(14%, 16px); }
 .gc-solitaire-slot:enabled:not([data-gc-stack-source]) { cursor: pointer; }
 .gc-solitaire-slot:not([data-gc-stack-card]):focus-visible {
   outline: 2px solid currentColor;

@@ -45,6 +45,11 @@ globalThis.GamesChestCardMotion = (() => {
       const mark = face.querySelector('.gc-pc-mark')?.getBoundingClientRect();
       if (mark) copy.style.setProperty('--gc-card-exposed', (face.dataset.gcEdge === 'top' ? mark.height : mark.width) + 'px');
     }
+    const slot = face?.parentElement;
+    if (copy && slot?.matches('.gc-solitaire-slot[data-gc-count]') && copy.classList.contains('gc-pc-solitaire')) {
+      // The face flies without its counter, but the rank must keep the same clearance.
+      return { rect, copy, count: slot.dataset.gcCount, depth: slot.dataset.gcPileDepth };
+    }
     return { rect, copy };
   }
 
@@ -230,10 +235,19 @@ globalThis.GamesChestCardMotion = (() => {
           const surface = under?.copy ?? under?.slot;
           if (surface) {
             const base = position(b);
+            if (under.count !== undefined) {
+              base.classList.add('gc-solitaire-slot');
+              base.style.setProperty('--gc-slot-size', b.width + 'px');
+              base.dataset.gcCount = under.count;
+              if (under.depth !== undefined) base.dataset.gcPileDepth = under.depth;
+            }
             base.append(surface.cloneNode(true));
-            layer.prepend(base);
+            // Stationary cards stay in pile order below the positive z-indices of flights.
+            layer.append(base);
           }
           const flight = position(b);
+          // A game can replace a captured face when multiple cards share a destination.
+          if (end.count !== undefined) flight.dataset.gcMotionCounted = '';
           const turn = flip && start.copy && end.copy;
           if (turn) flight.append(start.copy.cloneNode(true), end.copy);
           else {

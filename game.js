@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.29.0-110a0cbdd4ea';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.29.0-110a0cbdd4ea';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.29.0-110a0cbdd4ea';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.29.0-110a0cbdd4ea';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.29.0-110a0cbdd4ea';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.29.0-110a0cbdd4ea';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.29.0-110a0cbdd4ea';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.30.0-1edfd965221d';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.30.0-1edfd965221d';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.30.0-1edfd965221d';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.30.0-1edfd965221d';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.30.0-1edfd965221d';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.30.0-1edfd965221d';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.30.0-1edfd965221d';
 import { copy, languages } from './strings.js';
 import { suits, suit, rank, deal, move, accepts, targets, collected, outcome, variants } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.5.3';
@@ -365,16 +365,15 @@ for (const [action, button] of Object.entries(buttons)) {
   });
 }
 
-const order = byId('log-order');
-order.addEventListener('change', () => {
-  renderMoves();
-  byId('moves').querySelector('[data-gc-history-scroll]').scrollTop = 0;
+const order = mountHistoryOrder(byId('log-sort'), {
+  list: byId('log'),
+  onChange: renderMoves
 });
 
 function renderMoves() {
   const log = byId('log');
   byId('empty-log').hidden = game.cursor > 0;
-  byId('log-sort').hidden = game.cursor < 2;
+  order.update(game.cursor, preferences.language);
   log.replaceChildren();
   const replay = deal(game.cards);
   const names = game.moves.slice(0, game.cursor).map(([from, to]) => {
@@ -383,7 +382,7 @@ function renderMoves() {
     return name;
   });
   for (let offset = 0; offset < game.cursor; offset++) {
-    const i = order.value === 'last' ? game.cursor - offset - 1 : offset;
+    const i = order.index(offset);
     const [from, to] = game.moves[i];
     const row = document.createElement('li');
     row.dataset.gcHistoryAnchor = i;

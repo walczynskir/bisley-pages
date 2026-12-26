@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.29.0",
-  "revision": "110a0cbdd4eae244d2945614868671f0a83edaba",
+  "version": "1.30.0",
+  "revision": "1edfd965221db5c842903a7414f885ef7aaa4318",
   "game": "bisley",
   "profile": "starter",
   "modules": [
@@ -126,8 +126,8 @@
     "shared-theme-components.css": "62b4bfd8da00ea10edc7087454a7e45512be3b9190a80cdbc1bdaec1ba5b654f",
     "shared-theme-gallery.css": "aa5abae013eb1c9b9b0091e53553303d7868d55da4fda65dba83cd4e415aa052",
     "shared-theme-gallery.js": "8673eb6b64408fa7c9aba179599cc5dfc57e5bf4971dcf15ac499908276f0364",
-    "history-panel.css": "0d33c5b030964473cb383aa173973e815cf602a11ebb43a02877a332ffca3d1e",
-    "history-panel.js": "1d3a5900bea6a318f784e5461a784949783c51dbf8fecc0110bc36c94e3aa636",
+    "history-panel.css": "b24502b62f2e45dedfb9dfa6124cdfa97976e37a9d41472001bf3e5f79aa1b56",
+    "history-panel.js": "b1442055e7394b64fec2ca5cf53974fb4102c2912f41d985d73e6f220057fd67",
     "shared-undo-redo.css": "85961299ee3ebd6e690deb25653012ee687d9ab8846bc5d4e0d4c221becf7e1a",
     "shared-undo-redo.js": "dd4a2dfb1db5cb34060dc413314c6ae8fc31c79a12f4766314afc37e4c44cf6c",
     "shared-victory.css": "374f79ff3eaac0af819afe540939c22560d75a5553671aaca34e3f03952c4934",

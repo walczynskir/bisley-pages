@@ -65,9 +65,7 @@ body {
 [data-scenic-reward] #bases::before, [data-scenic-reward] #bases::after { text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .bisley-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3%; padding: 6% 9%; }
 .bisley-preview .gc-solitaire-pile { min-height: 100%; }
-#log, #log-sort { max-width: 24em; margin: auto; }
-#log-sort:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-#log-order { min-height: 44px; font: inherit; background: var(--palette-paper); color: var(--palette-ink); }
+#log { max-width: 24em; margin: auto; }
 #log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 #log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
 #log [aria-current] { background: var(--palette-wash); font-weight: bold; }

@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.31.1-495343508075';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.31.1-495343508075';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.31.1-495343508075';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.31.1-495343508075';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.1-495343508075';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.31.1-495343508075';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.1-495343508075';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.33.0-04e9f628b899';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.33.0-04e9f628b899';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.33.0-04e9f628b899';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.33.0-04e9f628b899';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.33.0-04e9f628b899';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.33.0-04e9f628b899';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.33.0-04e9f628b899';
 import { copy, languages } from './strings.js';
 import { suits, suit, rank, deal, move, accepts, targets, collected, outcome, variants } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.5.3';
@@ -266,21 +266,24 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 });
 
 const reset = byId('new-game-dialog');
-const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
 const variantChoice = reset.querySelector('form').elements.variant;
-function chooseGame(opener, showVariants) {
-  byId('reset-warning').hidden = !pending();
-  byId('variants').hidden = !showVariants;
-  variantChoice.value = preferences.variant;
-  openReset({ opener });
-}
+const dealDialog = GamesChestNewGameDialog.mountSolitaire(reset, {
+  pending,
+  prepare() {
+    variantChoice.value = preferences.variant;
+  },
+  onDeal(action) {
+    restart(action === 'new' ? variantChoice.value : undefined, action === 'replay');
+  },
+});
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
   startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
-  onOptions: opener => chooseGame(opener, true),
-  onStart: opener => pending() ? chooseGame(opener, false) : restart(),
+  onOptions: dealDialog.onOptions,
+  onStart: dealDialog.onStart,
 });
 reset.addEventListener('close', () => {
-  if (reset.returnValue === 'restart') restart(variantChoice.value);
+  // Rotation can hide the opener while the dialog is open.
+  if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
@@ -297,10 +300,31 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart(variant = preferences.variant) {
-  recordResult('interrupted');
-  game = newMatch(variant);
-  preferences.variant = variant;
+function restart(variant = preferences.variant, repeat = false) {
+  const next = repeat ? GamesChestNewGameDialog.replayMatch(game, resume) : newMatch(variant);
+  const nextPreferences = { ...preferences, variant };
+  const nextProgress = structuredClone(progress);
+  if (pending()) nextProgress.results[game.id] = { variant: game.variant, result: 'interrupted' };
+  const progressKey = storageKey + '.progress';
+  try {
+    const previous = localStorage.getItem(progressKey);
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(nextProgress));
+      clockStore.write({ preferences: nextPreferences, match: snapshot(next) }, null);
+    } catch (error) {
+      if (previous === null) localStorage.removeItem(progressKey);
+      else localStorage.setItem(progressKey, previous);
+      throw error;
+    }
+  } catch {
+    saveFailed = true;
+    render();
+    return;
+  }
+  game = next;
+  preferences = nextPreferences;
+  progress = nextProgress;
+  stats = updateRewards(progress);
   clock.reset();
   drawer.reset();
   commit();

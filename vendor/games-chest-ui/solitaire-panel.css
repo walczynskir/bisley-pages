@@ -685,6 +685,7 @@
 /* The first move enables pause without shifting the piles. Keep the localized
    label available to assistive technology even on the shortest screens. */
 .gc-solitaire-panel .gc-game-clock {
+  --gc-clock-action-color: currentColor;
   container-type: normal;
   display: flex;
   align-items: center;
@@ -706,12 +707,6 @@
 }
 .gc-solitaire-panel .gc-game-clock > time { direction: ltr; }
 .gc-solitaire-panel .gc-game-clock > time[data-partial]::before { content: '≈'; }
-.gc-solitaire-panel .gc-game-clock > button {
-  color: inherit;
-  background: transparent;
-  border: 0;
-  font-size: inherit;
-}
 .gc-solitaire-panel .gc-game-clock > button:disabled { display: none; }
 .gc-solitaire-panel .gc-game-clock:has(button:disabled) {
   min-block-size: 44px;

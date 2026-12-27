@@ -16,16 +16,19 @@
   font-weight: 750;
   white-space: nowrap;
 }
-.gc-game-clock > button {
+/* Keep the icon legible on a dark strip when touch leaves :hover active. */
+.gc-game-clock > button,
+.gc-game-clock > button:enabled:hover {
   display: grid;
   place-items: center;
   padding: 0;
   inline-size: 44px;
   block-size: 44px;
-  border: 1px solid var(--palette-control-line);
+  border: 0;
   border-radius: var(--palette-control-radius);
-  background: var(--palette-paper);
-  color: var(--palette-ink);
+  background: transparent;
+  color: var(--gc-clock-action-color, var(--palette-accent, currentColor));
+  font: inherit;
   cursor: pointer;
 }
 /* Keep the action aligned with the two lines even after the first hour. */
@@ -43,20 +46,24 @@
   .gc-game-clock > button { grid-area: 1 / 3 / 3 / 4; }
 }
 .gc-game-clock > button:disabled { visibility: hidden; }
-.gc-game-clock > button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.gc-game-clock > button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 .gc-game-clock > button::after {
   content: '';
   box-sizing: content-box;
-  inline-size: .4rem;
-  block-size: .9rem;
-  border-inline: .24rem solid currentColor;
+  inline-size: .32rem;
+  block-size: .8rem;
+  border-inline: .2rem solid currentColor;
 }
 .gc-game-clock > button[data-resume]::after {
   inline-size: 0;
   block-size: 0;
-  border: .55rem solid transparent;
-  border-left: .85rem solid currentColor;
+  border: .45rem solid transparent;
+  border-left: .72rem solid currentColor;
   border-right: 0;
+}
+@media (forced-colors: active) {
+  .gc-game-clock > button { color: ButtonText; }
+  .gc-game-clock > button::after { forced-color-adjust: none; }
 }
 [data-gc-clock-paused] { position: relative; }
 [data-gc-clock-paused] > * { visibility: hidden; }

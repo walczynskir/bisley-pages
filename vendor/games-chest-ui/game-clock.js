@@ -124,6 +124,11 @@ export function mountGameClock(host, {
     value.dateTime = 'PT' + Math.floor(ms / 1000) + 'S';
     if (timer.running) tick = win.setTimeout(paintTime, 1000 - ms % 1000);
   }
+  function setResting(resting) {
+    if (host.hasAttribute('data-gc-clock-resting') === resting) return;
+    host.toggleAttribute('data-gc-clock-resting', resting);
+    doc.dispatchEvent(new Event('gc-screen-awake-change'));
+  }
   function paint() {
     const attempt = timer.snapshot();
     const [time, pause, resume, paused, partial] = labels[language] ?? labels.en;
@@ -134,6 +139,7 @@ export function mountGameClock(host, {
     button.setAttribute('aria-label', button.title);
     button.toggleAttribute('data-resume', timer.paused);
     mask(timer.paused, paused);
+    setResting(timer.paused || !!attempt?.finished);
     win.clearTimeout(tick);
     paintTime();
     if (timer.running && onCheckpoint && checkpoint == null) {
@@ -172,6 +178,7 @@ export function mountGameClock(host, {
       win.clearTimeout(tick);
       win.clearInterval(checkpoint);
       mask(false);
+      setResting(false);
       host.replaceChildren();
       host.classList.remove('gc-game-clock');
     },

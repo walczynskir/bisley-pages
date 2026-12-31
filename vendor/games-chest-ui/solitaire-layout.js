@@ -3,6 +3,18 @@
 globalThis.GamesChestSolitaireLayout = (() => {
   const edges = { down: 'top', right: 'left', left: 'right', stack: 'center' };
 
+  // Keep the original edge (and its slot bindings) intact during a lift.
+  // Never infer a hidden card from the pile or from an accessible label.
+  const covered = new WeakMap();
+  function revealBelow(source) {
+    const edge = source.previousElementSibling?.firstElementChild;
+    const card = covered.get(edge);
+    if (!card) return;
+    const face = GamesChestPlayingCard.face(card, 'solitaire');
+    edge.replaceWith(face);
+    return () => face.replaceWith(edge);
+  }
+
   function renderPile(host, {
     kind = 'tableau', direction = kind === 'tableau' ? 'down' : 'stack',
     cards = [], count = cards.length, limit = direction === 'stack' ? 1 : Infinity,
@@ -34,6 +46,7 @@ globalThis.GamesChestSolitaireLayout = (() => {
       } else {
         const face = GamesChestPlayingCard.face(card ?? { label: backLabel }, card ? 'solitaire' : 'back',
           { edge: top ? 'center' : edges[direction] });
+        if (card && !top) covered.set(face, { ...card });
         slot.append(face);
       }
       if (direction === 'stack') GamesChestPlayingCard.setPileSize(slot, count);
@@ -63,5 +76,5 @@ globalThis.GamesChestSolitaireLayout = (() => {
     return host;
   }
 
-  return { renderPile };
+  return { renderPile, revealBelow };
 })();

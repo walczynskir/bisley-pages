@@ -150,6 +150,8 @@ globalThis.GamesChestCardStack = (() => {
         face.inert = true;
         g.button.append(face);
         g.under = face;
+      } else {
+        g.restoreBelow = globalThis.GamesChestSolitaireLayout?.revealBelow?.(g.button);
       }
       (doc.fullscreenElement || doc.body).append(layer);
       return true;
@@ -263,6 +265,7 @@ globalThis.GamesChestCardStack = (() => {
       suppressClick = true;
       g.preview.remove();
       g.under?.remove();
+      g.restoreBelow?.();
       g.target?.removeAttribute('data-gc-stack-over');
       for (const card of g.cards) card.removeAttribute('data-gc-stack-lifted');
       if (root.hasPointerCapture(g.id)) root.releasePointerCapture(g.id);

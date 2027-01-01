@@ -1,5 +1,5 @@
 import { deal, move, shuffle, validDeck, variants } from './engine.js';
-import { createUndoHistory } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.51.2-02b19e0e5213';
+import { createUndoHistory } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.51.3-e3a428a6dd27';
 
 export const validId = id => typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
 
